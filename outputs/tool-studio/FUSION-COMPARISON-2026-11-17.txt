@@ -1,0 +1,573 @@
+FUSION / TOOL STUDIO COMPARISON — 2026-11-17
+
+Status: comparison and targeted corrections; NOT full Fusion equivalence.
+Inspected the installed Autodesk Fusion interface on Bauer ROS 1.25. Every
+preview opened for inspection was cancelled. No Fusion feature was committed;
+the recovered Milwaukee document remains untouched.
+
+Verified library: 243 of 243 recovered designs have original archive and STEP
+hashes matching their manifest; no missing or failed entries. Source archives
+are preserved. Studio edits independent STEP solids. It does not load the
+original F3D sketch constraints or Fusion feature timeline.
+
+DIRECTLY OBSERVED AND COMPARED
+Extrude: selected profile/face, start, direction, extent, distance, taper,
+operation, on-model arrow and inline dimension. Studio currently supports
+one selected planar face, signed normal extrusion and Join/Cut/New body.
+Advanced extent, taper, multiple profiles and thin extrude remain unsupported.
+
+Revolve: Fusion asks for profile and axis, with Project Axis and Operation.
+Studio still constructs a primitive profile about its local sketch Y axis.
+Arbitrary selected profiles/axes are a remaining difference.
+
+Loft: Fusion has profile list, guide rails/centerline, chain selection, closed,
+tangent-edge handling, operation and analysis. Studio has two generated
+profiles without rails. This is a remaining substantial difference.
+
+Fillet / Chamfer: Fusion selects edges/faces/features in selection sets and
+has tangent-chain and corner controls. Studio supports a constant radius or
+equal-distance treatment on selected edges. Additional types/sets/options
+are not equivalent.
+
+Move/Copy: Fusion offers object selection, move types and Set Pivot.
+Corrected Studio: select a target body in viewport; explicit pivot coordinates
+or point selection; Create copy preserves original body. Numeric translation
+and rotation remain; no Fusion-style free-move manipulator or point-to-point
+modes yet.
+
+Mirror: Fusion selects objects and a mirror plane. Corrected Studio: select
+a planar face and reflect across its actual, potentially tilted plane, with
+original retained. Origin-plane controls remain. Multiple-object/feature
+mirroring and Fusion's complete selection behavior remain unsupported.
+
+Pattern: Fusion offers Rectangular, Circular, Path and Geometric patterns.
+Inspected Rectangular body/axis selection. Studio still has a single repeated
+translation / world-Z rotation recipe. This is not equivalent to those tools.
+
+Combine: Fusion has target body, tool bodies, Join/Cut/Intersect, New Component
+and Keep Tools (unchecked). Corrected new Studio forms to default Keep Tools
+to No and allow viewport target/tool selection. Existing recipes are preserved.
+Studio still supports one tool body and no components.
+
+Construct menu: Fusion exposes planes, axes and points. Studio implements only
+the five originally requested tools; it does not implement the full menu.
+- Offset Plane: Fusion plane selection and extent; Studio planar face/world/
+  saved-plane selection, signed distance, live arrow and inline input verified.
+  To-object extent remains absent.
+- Plane at Angle: Fusion begins with an edge, axis or sketch line. Corrected
+  Studio to select a straight edge or origin axis first, followed by angle.
+  Curved edges rejected. Existing base-plane recipes retain their geometry.
+  Default reference-plane orientation has not been proven identical to Fusion
+  for every arbitrary axis; no angular drag manipulator yet.
+- Tangent Plane: Fusion face/reference selection, angle, offset, resize.
+  Corrected Studio cylindrical/conical face selection, exact surface axis,
+  angle rotation, optional reference plane/face, signed offset, live preview.
+  No angular drag or resize handles; no general arbitrary-surface tangency.
+- Midplane: Fusion asks Plane 1 and Plane 2. Studio parallel-plane midpoint
+  verified. Nonparallel/bisector behavior not verified or implemented.
+- UCS: Fusion starts with Snap selection. Studio still uses three points.
+  This is a remaining workflow difference; do not call it an identical copy.
+
+SKETCH / TEXT / HISTORY / NAVIGATION
+Source review confirms Studio Sketch is a generated primitive/polygon form,
+not Fusion's interactive constrained-sketch workspace. Text is a standalone
+raised/engraved operation, not Fusion sketch text. These workflows need real
+implementation, not additional copied labels. Full Sketch/Text interaction
+was not audited in the native application during this pass.
+Fusion's existing multi-feature timeline is visible; Studio starts at imported
+base and only replays features created within Studio. Construction references
+are saved snapshots, not automatically associated with edited topology.
+Folder browser, product tabs, current solids and ViewCube are implemented;
+this pass did not prove all navigation gestures/settings match Fusion.
+
+CROSS-CUTTING CORRECTIONS
+- Selecting a tilted face for sketch placement now uses the same ZYX Euler
+  convention as the geometry engine (previous XYZ conversion was wrong).
+- Construction and manual command panels are mutually exclusive; stale
+  overlays are cleared when another command opens.
+- Edge-picking mode for Angle is restored when the construction command ends.
+- Face Extrude explicitly enables face selection.
+
+VALIDATION
+work/audit-fusion-copies.py — all 243 originals and STEP hashes, archive checks.
+work/test-construction.py — frames, invalid inputs, exact surface normals,
+  persistence, dependencies and conflict handling.
+work/test-fusion-audit.py — arbitrary-axis plane, translated cylinder angle /
+  offset / reference, copied body translation and volume, oblique mirror volume.
+work/test-construct-workflow.cjs — Offset handle, Cancel, save/reload, Midplane;
+  QA refs restored, existing user Offset Plane preserved.
+work/test-fusion-audit-ui.cjs — selection-event integration, body/copy/pivot,
+  edge-first plane preview, exclusive panels, mirror plane and Escape.
+  Synthetic selection events test routing, not pointer-hit accuracy.
+work/test-construct-selections.cjs — real model face picking and tangent preview.
+
+NEXT REQUIRED WORK FOR PARITY
+Actual constrained-sketch workspace and profile persistence; native profile /
+axis selection for Revolve and Loft; full pattern modes; complete command
+preview/OK/Cancel lifecycle; angular and transform manipulators; UCS snap
+workflow; advanced extrusion/fillet/chamfer/Construct options; topology-linked
+references. F3D timeline import is a separate unimplemented capability.
+
+PATTERN IMPLEMENTATION PASS — 2026-11-17
+Goal remains ACTIVE: every current Studio option must match Fusion. Do not mark complete.
+Native Fusion rectangular/circular previews inspected and CANCELLED; no native model edits saved.
+Rectangular: Extent/Spacing, two directions, independent quantities/distances,
+One Direction/Symmetric. Observed symmetric quantity 3 vs 4 placement; rectangular
+symmetric distance convention should receive a numeric Fusion measurement check.
+Circular: Full/Partial/Symmetric, quantity, arbitrary straight-edge/origin axis.
+Native symmetric 180 degrees about X gives horizontal +/-90-degree copies.
+Implemented new versioned pattern recipes while preserving old translation/Z-rotation recipes.
+Added immediate mesh copy preview and rectangular distance arrow/inline input.
+Axis edge selection rejects curved edges. Closing command clears preview/handle.
+Files: pattern_geometry.py, web/pattern-cad.js, manual_geometry.py,
+web/manual-cad.js, web/tool.js; phase3/app.py static route.
+Local 8767 server restarted after verifying ownership and no active workers.
+Tests: test-pattern-parity.py, test-pattern-ui.cjs, test-pattern-drag.cjs,
+test-fusion-audit.py and test-fusion-audit-ui.cjs PASS.
+Real Bauer worker preview finished in 82 seconds (initial 60-second test timeout).
+finish-pattern-preview.cjs verified +100.00000000000057 mm bounds and rejected
+only QA work 1890c5e3dc834593a03668936871bf04. Original current revision remains
+ aff6be63c56f44fc81b70b7831cc1e27. No saved pattern edit.
+Screenshots inspected: work/pattern-live-grid.png, pattern-circular-controls.png.
+Remaining Pattern differences: angular drag, selection-first/default state,
+multiple bodies, suppression checkboxes, path pattern, native command OK/Cancel
+lifecycle, numeric confirmation of rectangular symmetric extent convention.
+All earlier substantial gaps (Sketch, Loft, Revolve, UCS, etc.) remain open.
+
+COMMAND LIFECYCLE PASS — 2026-11-17
+Added OK and Cancel to all manual solid command panels. OK queues native rebuild,
+validates, accepts only its own manual result, then closes. Cancel/close/Escape
+while queued flags the owned result for rejection; saved revision remains unchanged.
+Foreign job/result and failed solid are never automatically accepted.
+command-session.js coordinates job ownership and cancellation; manual-cad.js,
+cad-shell.js and tool.js integrate state refresh. app.py serves new module.
+Fixed a browser-test-discovered stale disabled OK after the first save.
+Verified test-command-session.cjs (owned result, cancellation, failure, foreign job).
+Verified test-command-browser.cjs against REAL worker on isolated data under
+work/qa-command-session-756779f1fcfe43e1815975be57130ca4, temporary server port8879.
+OK saved exactly one primitive revision; Cancel during Move rebuild rejected its
+result and preserved the first revision. No user project touched by lifecycle tests.
+Temporary QA server stopped after tests. Production local server remains port8767.
+Preview operation remains a secondary button pending complete live previews for
+all commands. Thus full Fusion dialog lifecycle/appearance parity is NOT finished.
+Other known gaps remain; active goal must continue.
+
+REVOLVE PASS — 2026-11-17
+Native Fusion: selected Bauer top annular face; selected Origin X, Project Axis
+checked; dialog reveals Partial extent, Angle 360, One Side/Two Sides/Symmetric.
+Fusion rejects profile crossing axis. Native command cancelled without saving.
+New Studio Revolve now selects an actual planar face and origin/straight-edge axis;
+Project Axis, Full/Partial, One Side/Two Sides/Symmetric, Flip, operations available.
+OCCT uses exact face (holes retained), projects axis onto face plane, rejects
+crossing profile, validates solid. Older generated-profile revolve recipes preserved.
+Tests test-revolve-parity.py PASS: projected axis, bounds, full/partial/symmetric/
+two-side volumes, crossing rejection, old recipe replay.
+test-revolve-ui.cjs PASS selection-event integration, fields and Cancel; synthetic
+selection events do not constitute actual pointer-hit verification.
+Screenshot work/revolve-profile-axis.png inspected.
+Remaining Revolve: real sketch-profile input depends on Sketch implementation;
+multiple profiles, To Object extent, angular drag/live swept preview, complete
+Fusion controls and real pointer/end-to-end workflow verification still required.
+Actual pointer verification: work/test-revolve-pointer.cjs PASS on Bauer annular
+face, selected origin axis and Cancel. Added selection cleanup on closing Revolve.
+Revolve follow-up: angular-gizmo.js now supplies a 3D ring, draggable arrow and
+numeric on-model angle tied to the command value (symmetric/two-side factors).
+work/test-revolve-angle.cjs PASS numeric sync, pointer drag, Cancel. Screenshot
+work/revolve-angle-handle.png inspected. Live swept solid preview still missing.
+Real worker test found combined STL non-manifold when valid New Body overlapped
+original. Each body passed individually. export now falls back to exact OCCT union
+for combined print STL only; STEP and body exports retain separate bodies. Report
+records stl_union and print_volume. Reproduced original failure and verified fix
+in work/revolve-export-retest (two CAD solids; watertight unioned print mesh).
+Corrected test polling to explicitly await server state. work/test-revolve-operation.cjs
+PASS actual selected profile + projected Y axis + Full + OK saves new body in
+isolated QA database. Temporary server8879 stopped. Production8767 remains live.
+New static modules served: command-session.js, revolve-cad.js, angular-gizmo.js.
+Construct angular controls: Plane at Angle and Tangent Plane now use the shared
+on-model angular ring/input, including signed angles and live plane updates.
+work/test-construction-angle-drag.cjs PASS signed entry, pointer drag, preview and
+Cancel; work/test-construct-selections.cjs PASS real surface picking, tangent
+angle/offset preview and cleanup. Screenshots construction-angle-handle.png and
+fusion-audit-tangent.png inspected. UCS snap workflow remains unimplemented;
+nonparallel Midplane and reference association remain gaps.
+
+CONSTRUCT FOLLOW-UP — 2026-11-17
+Native Fusion Midplane accepts intersecting XY/XZ planes; Right view confirmed
+bisector direction. Cancelled without saving. construction_geometry now handles
+intersecting planes using an angle bisector through their intersection, preserves
+parallel midpoint behavior and rejects coincident planes. Tests test-midplane-parity.py,
+test-construction.py and test-midplane-ui.cjs PASS. Browser screenshot
+midplane-oblique-preview.png inspected; original saved Offset Plane preserved.
+Other oblique input orientation branches still need broader native comparison.
+
+Native Fusion Offset Plane: selected XY then To Object then Origin point. Dialog
+shows Object, Distance (To), Offset 0 mm and Resize. Cancelled, no native changes.
+Official reference: https://help.autodesk.com/cloudhelp/ENU/Fusion-Model/files/SLD-CONSTRUCT-OFFSET-PLANE.htm
+Studio now offers Distance / To Object, visible CAD vertex selection, origin point,
+and signed extra offset. Exact point projection handles arbitrary base planes.
+API supplies CAD vertices for manual models, preserving their existing body edge IDs.
+work/test-offset-object.py PASS projection/offset/oblique/legacy/invalid input.
+work/test-offset-object-ui.cjs PASS actual pointer vertex pick, origin selection,
+preview coordinates, mode switching, Cancel and unchanged saved references. Test
+exposes construction context only through Playwright route instrumentation to find
+an on-screen visible vertex; click goes through actual production pointer handler.
+Screenshot offset-object-preview.png inspected. Server8767 restarted, no active jobs.
+Still missing: live association to moving topology/sketch points, snap-point cues,
+To Object offset drag handle, Resize controls. Full Fusion parity NOT complete.
+Native current view is RIGHT, Origin expanded, no command active; originals unsaved.
+
+COMBINE FOLLOW-UP — 2026-11-17
+Native Fusion inspected Combine: target selection automatically advances to Tool
+Bodies; multiple tools; Join/Cut/Intersect; New Component and Keep Tools unchecked.
+Opened only authored work/combine-fusion-fixture.step (three overlapping boxes).
+With target [0,10] and tools [-2,2], [8,12] on X, native Intersect preview retains
+both overlapping end slabs (target intersect union of tools); Cut retains middle.
+Cancelled command and closed the temporary unsaved fixture with Don't Save.
+Returned to original Bauer document unchanged.
+
+New web/combine-cad.js provides one target, multiple tool body selection, continuous
+model picking, tool removal/addition, operation and Keep Tools checkbox. Old tool
+recipes retain original default Keep Tools behavior on replay/edit. New selections
+reject missing/duplicate/target-as-tool entries. manual_geometry unions tools then
+applies exact boolean to target, consuming all tools only when requested.
+Tests work/test-combine-parity.py PASS analytical volumes for all 3 modes, Keep
+Tools on/off, invalid selections, old single-tool replay. Fixed accidental local
+name shadowing discovered by test before deployment.
+
+Real worker QA initially exposed tool_api.cad_corners recalculating compound edges
+for manual models, which rejects coincident edges belonging to separate bodies.
+Added include_edges flag: manual models extract only CAD vertices, retaining their
+existing per-body edge data. Same QA now saves correctly. No validation weakened.
+work/test-combine-operation.cjs PASS actual pointer picks (test-only camera access),
+remove/re-add, Keep Tools, Cut volume600, exactly one new saved revision. Separate
+QA database only; production user revisions untouched. Test locator corrected to
+use actual canvas width rather than subtracting dock width twice. Instrumented
+construction source fulfilled from local file because route.fetch had connection
+refusals on QA port while browser requests remained healthy.
+work/test-offset-object-ui.cjs regression PASS after API change;
+work/test-fusion-audit.py and test-command-session.cjs PASS.
+Production8767 restarted with combine module route and vertex extraction fix.
+Combine STILL INCOMPLETE: live boolean preview, whole-body selection highlighting,
+New Component/assembly structure, complete dialog layout and edit-history selection
+scope need work. Other earlier gaps remain. Goal active, not complete.
+
+COMBINE LIVE PREVIEW — 2026-11-17
+command_preview.py adds disposable exact OCCT preview requests with bounded input,
+two worker slots, 60-second timeout and temporary-directory cleanup. It replays the
+same manual history/base asset used by saved geometry, without writing project state,
+assets or revisions. It rejects a stale current revision or an existing proposal.
+New combine-preview.js draws whole selected bodies, blue exact result and red Cut /
+yellow Intersect tool ghosts. Hidden source materials preserve ray selection and
+restore both colorWrite and depthWrite on close. Preview geometry is disposed.
+Added cad-body-picked event from actual hits so repeated body clicks toggle tools
+independently of the generic face selection state. Combine form made single-column.
+combine-cad debounces requests, permits one in flight per command, discards stale
+responses, and invalidates pending results when closing. Preview of an edited step
+rebuilds through that step; full body-choice rollback on edit remains outstanding.
+
+work/test-combine-operation.cjs PASS real pointer selection plus real previews for
+Join1400/Cut600/Intersect400. Asserted project serial/current/proposal unchanged by
+all live previews, then saved exactly once with correct volume and Keep Tools.
+Screenshots combine-live-cut.png and combine-live-intersect.png visually inspected.
+work/test-combine-preview-cancel.cjs PASS latest operation wins while a preceding
+preview runs; Cancel during processing ignores late response, removes overlays,
+restores source materials and preserves serial/current/history. Tests isolated QA DB.
+Production8767 restarted with command preview endpoint and module. Still missing
+Combine New Component/assembly semantics and full earlier-history body selection.
+All other broad parity gaps remain. Goal remains active.
+
+2026-11-17 continued: history-edit rollback correction
+- Manual CAD timeline Edit now rebuilds the prefix before the selected operation in the disposable preview worker, then uses that exact geometry for body/face/edge selection. Consumed Combine tools are available again.
+- Preview accepts zero operations for first-feature editing; no-base returns empty geometry; imported base is replayed normally. Preview meshes now include per-body exact edges.
+- Viewer keeps the temporary history view through polling; Cancel restores current saved geometry. Async request token ignores a cancelled/superseded history-load response. OK retains the full recipe and rebuilds downstream operations.
+- Removed render-triggered re-opening of an edited command, which could reset editor selections during state updates.
+- PASS work/test-history-rollback.cjs: consumed tools, polling, Cancel revision/serial unchanged, first-feature empty baseline, edited Combine persisted target volume 1400 with consumed tools removed. Isolated QA database only.
+- PASS work/test-combine-operation.cjs; PASS work/test-command-session.cjs.
+- Production 8767 restarted with these fixes after catalog check (248 entries/53 folders, no active jobs reported).
+- Goal remains ACTIVE. Full Fusion parity NOT achieved. Known gaps remain in Sketch/Text/Loft/Fillet/Chamfer/Move/Mirror, construction associativity, pattern/revolve previews and options, Combine New Component semantics, native F3D history import, other navigation/assembly tools.
+- Follow-up: history rollback view needs exact CAD corners for vertex selection too (currently faces/edges only); face-extrude reselection currently resets edit id and needs correction; inspect these before broadening audit. Also test downstream operation replay on history edit and cancelled loading race explicitly.
+
+2026-11-17 continued: history topology/reselection and native edge-tool audit
+- Exact disposable preview now includes actual OCCT vertices, deduplicated within each body, with stable body-prefixed identifiers. Rolled-back vertex selection uses exact topology rather than mesh points.
+- Fixed face_extrude reselection during history editing: retains feature ID, name, operation, and entered distance while replacing the face/target/normal/point. Previously reset edit=null and could append a feature. Ignores missing/nonplanar face and loading-history events.
+- PASS work/test-history-face-reselection.cjs in isolated database: delayed rollback cancelled before response does not reopen dock or replace saved view; box rollback has 8 vertices/12 edges; actual pointer selects side face and retains distance=3; existing extrusion ID retained (3 total operations), later Move rebuilt, final volume1300 and X bounds20..33. No page errors.
+- Native Fusion audited via computer-use on original Bauer ROS 1.25, commands CANCELLED, no edits committed. Native window854788 remains open RIGHT view, no command active.
+- Native Fillet initial dialog: Type Fillet, selection-set table with + and remove, Radius Type Constant, Edges/Faces/Features Select, Tangent Chain checked, Corner Type Rolling Ball. Clicking upper side selected 5 Faces due tangent chain; row shows radius0, Tangent(G...) and secondary disabled distance; Tangency Weight1.00 and inline distance/arrow appeared. Radius Type options for face selection: Constant, Chord Length, Asymmetric (variable likely edge-only; audit needed).
+- Native Chamfer: selection-set table +/remove, Type Equal Distance / Two Distance / Distance and Angle, Edges/Faces/Features selector, Tangent Chain checked, Corner Type Chamfer. No geometry committed.
+- Next implementation focus: edge treatment selection sets/live exact preview and Chamfer modes, backed by native fixture comparison; current Studio only radius/equal-distance edge list and Ctrl selection, no live preview. Inspect edge_topology.py and current selection handlers. More native fixture audit needed for angle orientation, corner modes and variable fillet.
+- Production8767 restarted after catalog248/53/no-active-jobs check. All original designs preserved. Goal remains ACTIVE; broad parity gaps in prior entries remain.
+
+2026-11-17 continued: Fillet/Chamfer interactive selection and exact live preview
+- New web/edge-treatment-cad.js: named commands Fillet/Chamfer; initial distance0; per-command selected-edge set; multiple picks accumulate without Ctrl; selected-edge count and individual Remove buttons; target-body guard; preserve existing feature edges on edit; immediate clear of stale preview; debounced exact CAD preview with version tokens, serialized in-flight computation, late-response suppression on close; positive size validation.
+- manual-cad.js routes edge commands to this editor, serializes its own selection, replays prefix+candidate for live history edits and full recipe on OK. Existing legacy edge operations remain compatible.
+- tool.js exposes setEdges for viewer selection highlight synchronization. app.py serves new JS.
+- Reused exact result overlay in combine-preview.js; changed owned result geometry to MeshStandardMaterial, opaque gray with lighting (formerly flat blue could conceal curvature). Ghost overlays remain basic transparent colors. Source remains ray-selectable.
+- PASS work/test-edge-treatment-ui.cjs twice, last run after shading correction: actual pointer edge selection, removal/reselection, analytic Fillet volume1000-40*(1-pi/4) at radius2, Chamfer volume980, no revision/serial/proposal changes from live preview, radius30 failure recovery, Cancel unchanged, real CAD worker saves Chamfer correct volume. No browser page errors. work/fillet-live-preview.png and chamfer-live-preview.png inspected; shaded fillet curvature visible. Model is large in narrowed viewport; auto-fit-on-command not addressed yet.
+- Native Fusion unchanged since last audit (Bauer RIGHT, no active command). Current UI still NOT full parity: selection sets with individual radii, face/feature selection, tangent-chain toggle/behavior, Fillet constant/chord/asymmetric/variable and corner options, Chamfer two-distance/distance-angle/flip/corner modes, on-model arrows/inline values all remain. Multi-edge accumulation implementation needs explicit actual-mouse multi-edge regression (current test one edge at a time).
+- Production8767 restarted after catalog248/53/no-active-jobs check; isolated QA server stopped. Goal ACTIVE, NOT complete. Next: implement and verify Chamfer geometry modes with native disposable fixture plus edge editor; continue full option audit.
+
+2026-11-17 continued: Chamfer geometry modes
+- New edge_treatment.py handles legacy equal chamfer/fillet plus two_distance and distance_angle. Adjacent faces found by exact edge identity; stable face-center ordering defines distance1 side; Flip selects opposite adjacent face. OCCT Add(D1,D2,edge,face) and AddDA(distance,radians,edge,face); angle currently bounded .01..89.99. Invalid modes, duplicate/missing edges, invalid distances rejected. Existing global solid validation remains.
+- manual_geometry delegates edge treatments. edge-treatment-cad.js has Type Equal Distance/Two Distance/Distance and Angle, conditional distance2/angle/Flip fields, includes parameters in exact preview and saved operation. Native menu labels previously observed; numeric conventions and defaultside STILL NEED native fixture comparison.
+- PASS work/test-chamfer-modes.py: 10mm box one edge size2: equalvolume980, two2x4volume960, distance2angle30volume988.4529946162; both flips; measured resulting face intercepts prove flip side for two-distance; invalid angle90/distance0/type rejected. Wrote work/chamfer-fusion-fixture.step for direct native test.
+- PASS work/test-chamfer-modes-ui.cjs: real edge picks, all three mode exact preview volumes, bothFlip states, invalid-size recovery, Cancel unchanged, save equal Chamfer via realworker. Screenshot work/chamfer-distance_angle.png inspected. Note test finalsave equal; non-equal savedrecipe tested through backend and previews, actualnon-equalOK shouldalsoverify.
+- PASS work/test-edge-multiple-picks.cjs: Fit view first, actual pointer clicks accumulate2 withoutCtrl, selectingfirstagain leaves1. Initial unfitted oversizedviewport secondprojectedpoint missed (onlyone cad-edge-selected event); test refined toFit and try other exposed candidates. Generic picker/auto-fit further UX audit stillneeded; no alleged pickerfix.
+- Production8767 restarted, after earlier catalog/no-activejob check. Isolated QA server stopped. Native Fusion unchanged (Bauer RIGHT, no command). Next DIRECT FUSION AUDIT: open work/chamfer-fusion-fixture.step in separateunsaved tab, compare two-distance/angle30/Flip and anglelimit, do notsaveuserdesign. Then fix any conventiondifference, add onmodelarrow etc. FullscopegoalACTIVE, notcomplete.
+
+2026-11-17 continued: direct native Chamfer fixture audit and mode conversion
+- Opened work/chamfer-fusion-fixture.step in native Fusion as separate unsaved tab. Original Bauer/recoveredMilwaukee untouched. Open-from-computer mouse clicks timed out twice; re-observation showed no filepicker. Tab focused button then Space worked. Returned to Bauer after cancelling Chamfer, closing fixture tab, Don't Save. Native854788 now Bauer RIGHT/noactivecommand.
+- Native test single front vertical edge on10mmblock: Equal2 produces symmetricbevel; TwoDistance initially inherits2/2 (not0); secondvalue4 creates2/4, Flip swaps sides. Firstdistanceleft(default), seconddistanceright on thisedge (x10,y0 inferred fromvisibleoriginaxes). This matches stable adjacent-face order for thisfixtureedge, NOT proofallgeometrydefaultside.
+- Switching native2/4 toDistanceAndAngle preservesgeometry and calculates63.4deg. Setting30deg produces expectednarrowerbevel (2mmfirstside, approx1.1547other); Flip staysactive. Native arrows two directional inTwoDistance; straightarrow+curvedangularhandle inangle mode; equalonearrow. Hint afterpositivevalue: HoldCtrl to modifyselection. Nativeanglebounds notyettested.
+- Implemented convertMode in edge-treatment-cad.js for straight edges with two recognizable planar adjacent faces. Derives includedangle acos(-dotnormals); d2=d1*sin(angle)/sin(included-angle); angle=atan2(d2*sin(included),d1-d2*cos(included)); equal->two copiesd1. Preservesflip. Recognizes adjacentfaces via exactedgeendpoints inviewfacepositions with.0001tolerance. Curved/nonplanar and differing-anglemultiedge conversions notyetcovered and remainparitygaps.
+- PASS work/test-chamfer-conversion-ui.cjs: actualedgepick, liveall3modes/bothflips, asserts2/4->63.4349488229angle, equal->two2, invalidsize recovery/Cancel unchanged, realworker persistsasymmetric2x4 chamfervolume960. ScreenshotsfrompriorUItest regenerated. TestedisolatedQAonly.
+- OCCT localAPI inspected: MakeFillet.Add supportsconstantR, R1/R2 linear law, Law_Function, UandR pointarray; may supportnativevariablemode onceaudited. SetContinuity internals is NOT evidence of FusionG2surfaceparity.
+- Production8767 restarted aftercatalog248/53/noactivejobscheck. QA8879stopped. GoalACTIVE, fullparityNOTachieved. Next focusonmodeldimensionhandles/previewfit andedgefilletselectionsets; nativevariableFillet/anglelimit/corneroptions needaudit. Continueotherremainingtools perpriorentries.
+
+2026-11-17 continued: on-model Fillet/Chamfer distance and angle controls
+- face-extrude.js now accepts per-instance start/close event names and optional distance bounds. Existing signed extrusion/pattern defaults retained. tool.js installs two independent edge distance gizmos and updates both in animation loop.
+- edge-treatment-cad.js places an on-model distance arrow and inline number at selected edge. Two Distance gets separate second-distance arrow/value; Distance and Angle gets angular ring/arrow/value. Values drive existing exact debounced CAD preview. Selection/mode/Flip rebuild handles; removing selection, Cancel/dispose close them. Arrow placement uses planar adjacent face centers and edge tangent; fallback inward direction for unsupported adjacency. Full arbitrary curved/nonplanar behavior NOT established.
+- angular-gizmo.js supports command-specific accessible labels and dynamic origin callback. Chamfer angle center follows distance1; group/ring moves with it. Other angular users retain fixed origin and default range.
+- PASS work/test-chamfer-conversion-ui.cjs regression. PASS work/test-edge-handles-ui.cjs twice, extended last run: real mouse drags of Fillet radius, Chamfer first/second distances, and angle; inline values synchronize with dock; angular origin follows changed distance; all three mode/Flip exact preview volumes; invalid-size recovery; Cancel removes handles and leaves serial/current unchanged; real worker saves asymmetric chamfer volume960. No page errors. Inspected work/chamfer-two_distance.png and chamfer-distance_angle.png: separate controls and shaded result visible.
+- PASS work/test-default-gizmo-events.cjs: original studio-distance-start and face-extrude-start accept signed -5; generic angle accepts270; close events clear overlays. This is event-level regression, not native geometry workflow test. Initial synthetic-origin test used visibility-sensitive locator and timed out offscreen; changed to target active overlay and dispatch input directly; no product fix inferred from that test.
+- Catalog248/53 and no active production jobs checked; production8767 restarted. QA8879 stopped after tests. Native Fusion not changed this turn (Bauer RIGHT/no command); this implementation follows prior direct native Chamfer audit.
+- Goal ACTIVE; NOT full parity. Remaining edge gaps: multiple selection sets/per-set radius, tangent-chain toggle, face/feature selection, Fillet chord/asymmetric/variable/corners, Chamfer corners and angle limits, reliable all-surface handle placement/side convention, native curved-angle visual styling, preview fit. Broad Sketch/Text/Loft/Move/Pattern/Revolve/assembly/construction/history gaps remain per earlier notes. Next audit native Fillet variable/selection-set and Chamfer corner/angle constraints; continue existing-option parity work.
+
+2026-11-17 continued: native Fillet selection-set audit and independent radii
+- Direct native Fusion854788 audit on Bauer RIGHT, no saved changes: Fillet initially empty table, plus tooltip Add selection set. Upper cylindrical side pick selected5 tangent faces; plus then lower side pick created second independent5Faces table row. Each row has its own0.00mm field; selected row controls current on-model handle. Corner Type menu contains Rolling Ball and Setback. Cancel returned to unchanged Bauer/no active command. Edge-only Variable mode still needs suitable fixture audit.
+- edge_treatment.py supports fillet selection_sets[{edges,radius}] with one OCCT MakeFillet builder for all sets, not sequential topology-changing operations. Rejects empty sets list/individual sets, invalid radii, duplicate membership, missing edges; legacy operations and Chamfer remain supported. Uses first group's radius for legacy fallback when active UI set is empty.
+- edge-treatment-cad.js adds compact selection table with independent radius fields, Add/Remove selection set, active-row switching, all-set highlights, active-set handle, duplicate-membership guard. Existing single-radius operation initializes one set; saved sets restore. Empty active set is ignored if other valid sets exist. Switching target resets sets. Serialization saves one Fillet feature with all sets.
+- Corrected stale preview status: schedule now sets Computing preview immediately, rather than leaving Preview ready during debounce after overlay was cleared. Initial screenshot had captured original box during this interval; final render test waits actual ready and two animation frames. work/fillet-selection-sets-verified.png visually inspected, clearly shows differing rounds and compact rows.
+- PASS work/test-fillet-selection-sets.py: parallel10mm edges radii1/2 analytic volume1000-50*(1-pi/4), rejects malformed/duplicate/missing sets. PASS work/test-fillet-selection-sets-ui.cjs twice (last compactrows): two actual edge picks in separate sets, table values switch correctly, exact preview volume, one feature saved through real worker. PASS work/test-fillet-set-edit-ui.cjs: reload savedsets, removal retains survivor radius, emptyactive set does not invalidate others, Cancel leaves serial unchanged, edited1.5/2 radii saveanalytic volume1000-62.5*(1-pi/4). PASS work/test-fillet-sets-render.cjs after status correction; preview inspected. PASS Chamfer modes Python regression.
+- Still missing from native Fillet: face/feature selection, tangent chain toggle/control, chord/asymmetric/variable modes, G2/tangency weight, Setback geometry, multi-body sets, full native visual layout. Same tangent contour with differing set radii needs explicit audit/rejection instead of possible OCCT propagation override. All broad parity gaps remain; goal ACTIVE, not complete.
+- Final PASS work/test-edge-handles-ui.cjs full regression after selection-set changes. Production8767 restarted after catalog248/53/noactivejobs check; isolatedQA8879 stopped. Native Fusion unchanged after audit. Goal remains ACTIVE; next directly audit edge-only Fillet radius types on disposable cube, and tangent-contour behavior before expanding modes.
+
+2026-11-17 continued: native Variable Fillet audit, radius-law foundation, zero-endpoint STL fix
+- Native Fusion direct audit on disposable work/chamfer-fusion-fixture.step. File dialog initially delayed/Tab timeout; re-observed same window. Click Open from computer worked. First type_text/Return failed to populate filename; clicked actual filename field, typed relative fixture filename visible in current work folder, clickedOpen successfully. No Fusion restart.
+- Single front vertical cube edge radius menu includes Constant, Chord Length, Variable, Asymmetric. Variable exposes Radius Points Start/End at positions0/1, radii initially0. SetStart1 withEnd0 produced valid taper and enabledOK (zeroendpoint allowed). SetEnd3 produced larger upperround; nativeStartbottom,Endtop for thisedge. AddPoint tooltip confirmed plus; clickingplus andoriginaledge location did not addpoint (hitMatchRadius gizmo). Intermediate-point insertion still UNVERIFIED. Cancelledcommand; closedonlyfixturetab; Don'tSave. Original Bauer/recoveredMilwaukee untouched, native854788 nowBauer RIGHT/noactivecommand.
+- Official primary reference read: https://help.autodesk.com/cloudhelp/ENU/Fusion-Model/files/SLD-REF-FILLET.htm . Confirms per-set radius type/continuity, single-edge Variable with start/end/intermediate Radius+Position, plusAddPoint, Ctrl modifyingselectionafterpreview. FullRound/Rule/G2/weights/corners additionalgaps remain. Native measured endpoint/intermediate shape numerical equality NOT yetproved.
+- New fillet_profiles.py validates constant/variable radius laws. Variable requires2–100 unique normalizedpositions including0and1, radii0..100, somepositive. Two endpoints useOCCTlinear-lawAdd(R1,R2,edge); intermediatepoints useTColgp_Array1OfPnt2d Add(UandR,edge). edge_treatment supports per-selection-setlaws while preservingconstantlegacy. NO VARIABLE UI exposed yet; edge-treatment-cad.js stillserializesconstantsets only. Nextturn MUST build mode+RadiusPoints controls/preserveprofiles onedit and auditnativeintermediate insertion. Don't claim variablefeaturecomplete.
+- PASS work/test-variable-fillet-law.py geometry: constant2 equivalent analytic991.4159265359;1->3andreverseequal990.5237335047;zero->3valid993.1640242716;flatmidpointconstant-equivalent;1,3,1midpointvalid989.3931685814; invalidduplicate/missingendpoint/radiusrange rejected. These are OCCTengine invariants, notnativeexactshapeproof. Endpointdirection/tangentchains/curvededgeparameterization remainunverified.
+- Full manual_geometry.export initially FAILED zeroendpoint STL despitevalidCAD. Diagnosed one collapsed STLtriangle with repeatedindices[37,8,8], areaexact0, volumeunchanged. Removing onlyzero-area facet restoredwatertightness; novertexwelding/holerepairneeded.
+- Added read_print_mesh helper: remove ONLY exactlyzero-area facets, removeunusedvertices, assertvolumeunchanged1e-9, rewriteSTL; existingwatertight/winding/positivevolume/CADvolumetolerances remain. Used forindividualandcombinedSTLchecks. PASS all3linear/zero/midpoint exports including STEProundtrip/printableSTL. Artifacts work/variable-fillet-export/{linear,zero,midpoint}/model.step available for futuredirectnativecomparison.
+- PASS work/test-collapsed-stl-boundary.py: genuinelyopenbox staysopen11faces;cleanupdoesnotfillholes. PASS combineparity andconstantfilletsets regressions. Fullgoal ACTIVE; allpreviousUI/geometryparitygaps remain.
+- Production8767 restarted after catalog248/53/noactivejobs check. No QAserver launched this turn. Goal ACTIVE; previousturn classifiedprogress (native evidence, geometry support andverifiedexportfix). Next: implement VariableUI and strongerdirectnativecurvecomparison.
+
+2026-11-17 continued: Variable Fillet UI and mixed selection sets
+- web/edge-treatment-cad.js now exposes Radius Type Constant/Variable per selection set, preserving full profile data in initialization, switching, serialization and history editing. Variable row displays Variable; active constant radius field hides forVariable.
+- Radius Points table includes Start/End positions0/1 (readonly), their radii, Add radius point (inserts midpoint of largest position gap, interpolated radius), editableintermediateRadius/Position and removal. This insertion default is an implementation choice pending directnativeverification; native+tooltip/docs verified but actualnativeinsertiongesture remainsunfinished.
+- Active point selectable bytablebutton orfocusingitsradius/positionfield. Onmodeldistancehandle/inlinefield operatesonactivepoint, locatedbyinterpolation ofselectededge's sampledpoints atnormalizedposition. Onlyactivepointhandlecurrentlyshown; Fusion's simultaneousendpoint/allpointhandles anddirectedgepointplacement NOT matchedyet. Curved-edge arc-length/parameter relationship andedgeorientationneedmoreaudit; straightcubeobservedbackendStartbottom/Endtop matchesnativefixture.
+- Validation keepsdistinctpositions0..1, radius0..100 withsomepositive, endpointpresence, oneexplicitselectededgeperVariableset. Backendalsoenforcesoneedgepervariablegroup. Emptyactive setsstillignoredifotheronesvalid. Point validation errorsstoppreview/save, recoverwhenfixed.
+- PASS work/test-variable-fillet-ui.cjs first run: actualedgeselection,1/3endpoints,0/3endpoint,1/3/1midpoint,duplicatepositionrecovery, selectedendpointinlineedit andrealintermediatehandledrag, livevolumechecks, saveviarealworker/exports, reopeningrestoresprofile, pointremovalpreview,Cancelserialunchanged. Inspectedwork/variable-fillet-ui.png; radius-pointsheading spacingcorrectedafterfirstinspection.
+- PASS work/test-fillet-selection-sets-ui.cjs Constant regression. PASS work/test-mixed-fillet-modes-ui.cjs: firstVariable1/3,secondConstant2.5; switchingretainsprofiles; exactcombinedpreview andrealpersistedsolid; per-setmodespreserved. PASS backendvariablelaw+STEP/STLexportregression. AlltestmutationsinQA8879only.
+- NativeFusion unchangedthisturn: Bauer RIGHT/noactivecommand; reliesonprevious directVariableaudit. FullnativeVariableequality NOTproved: numericnativevolume/interpolation/midpointgesture/allhandles/tangencyweights remain. Chord/Asymmetric/G2/Setback andallpreviousbroadSketch/Text/Loft/Move/etc gapsremain. GoalACTIVE, NOTcomplete.
+- Final PASS variable UI regression after focus/heading changes. Updated screenshot verified. Production8767 restarted after catalog248/53/noactivejobs check; QA8879 stopped. Next: direct native intermediate-point insertion/numeric shapecomparison and remainingradiusmodes; continuefullobjective.
+
+2026-11-17 native kernel comparison and conical Variable Fillet correction
+- Registered work/FusionParityAudit through Fusion Scripts and Add-ins. Official API creates temporary cube documents, fillets/exports STEP, closes without saving, reactivates original Bauer. Report work/native-fillet-evidence/report.json completed; original restored visibly.
+- Native Constant radius 2 matched previous Studio geometry. Native two-point Variable 1->3 = 990.8208314123599 mm3; old Studio 990.5237335 differed. Native is an exact tilted cone, old OCCT two-radius overload smooths radius law.
+- Added conical_fillet.py for positive unequal endpoint radii on straight convex perpendicular-plane corners with perpendicular end caps. Other geometries retain current path pending native comparison. Rejects wedge beyond adjacent faces. Integrates before remaining selection sets; changed/overlapping selections reject safely.
+- work/test-native-linear-fillet.py verifies actual native exported solid: volume <1e-5 mm3 difference, symmetric boolean difference <1e-6 mm3, endpoint orientation, rotation/translation, oversized radius rejection.
+- Native intermediate point 1/3/1 volume 988.8282287819171; Studio 989.39316858: KNOWN GAP, not corrected. Native zero start API rejects; earlier UI zero-end preview not equivalent proof.
+- Native Chord 2 volume 995.70796338; Asymmetric 2/4 volume 982.83185307. Native evidence retained. These modes remain unimplemented.
+- Regression tests passed native reference, constant multi-set radii, Chamfer modes, variable UI preview/drag/save/export/edit/Cancel. Variable test expected endpoint volume updated from native evidence.
+- Goal remains ACTIVE; broad command/workflow and geometry gaps remain.
+
+2026-11-17: Exact conical two-endpoint Variable Fillet correction live on 8767 after native STEP comparison, UI/save/mixed-selection regressions. Library remains 248 designs / 53 folders. QA 8879 stopped. Full parity remains incomplete; native intermediate-point variable shape mismatch is next geometry issue. Evidence work/native-fillet-evidence; report in FUSION-COMPARISON-2026-11-17.txt.
+
+2026-11-17 Chord Length and stronger native evidence
+- Previous goal turn classified progress: live exact two-endpoint conical fillet correction and native reference checks.
+- Added Chord Length radius type, per-set value, accessible caption, on-model numeric input/handle, serialized/reopened mode. Backend converts chord to radius using adjacent planar-face dihedral; curved faces currently reject explicitly (remaining gap).
+- Direct native API report now records surface types and 9 points sampled from each nonplanar native surface. Native chord surface samples lie on the expected cylinder to 1.2e-15 mm. Native volume 995.7079633798813, Studio 995.707963267949.
+- Important evidence correction: native Chord STEP export is an approximated NURBS surface, giving ~0.01424 mm3 symmetric difference from the exact circular solid. Do NOT use its STEP as exact geometry oracle. work/test-native-chord-fillet.py instead verifies directly sampled native points, native volume, analytic result, STEP roundtrip/STL export.
+- PASS work/test-chord-fillet-ui.cjs: real edge pick, mode/value, linked inline input, preview, save/export, reopen, Cancel unchanged. Render inspection confirms 7 preview faces, all 6 original face materials colorWrite/depthWrite false; screenshot work/chord-fillet-rendered.png.
+- Constant selection-set and native conical reference regressions passed.
+- Midpoint exploration: boundary samples work/native-fillet-evidence/midpoint-boundary-samples.json; native roughly natural cubic but STEP introduces approximation. Experimental work/probe-midpoint-canal.py produces INVALID solid and was NOT integrated. Intermediate-point shape mismatch remains open.
+- Original Fusion documents reactivated, all disposable audit docs closed without saving. Goal remains ACTIVE; full command parity not achieved.
+
+2026-11-17: Chord Length planar-face fillet mode live on 8767 after direct native surface sampling and UI/save/export verification. Catalog 248/53 unchanged. QA8879 stopped. Native evidence report includes sampled surfaces. Curved-face chord and intermediate-point Variable geometry remain incomplete; goal active.
+
+2026-11-17 circular rim Chord Length support
+- Previous goal turn classified progress (live planar Chord Length mode plus direct native geometry oracle).
+- Extended native FusionParityAudit fixture with chord_cylinder: radius 10 mm, height 10 mm, top circular rim, chord 2 mm. All disposable docs closed without saving; original reactivated. Report/evidence under work/native-fillet-evidence.
+- edge_treatment.chord_radius now supports a circle between a plane and cylinder when circle/cylinder axes are parallel to plane normal. Chord converts to radius/sqrt(2); other unsupported curved-face combinations still reject explicitly, not claimed complete.
+- Native volume 3115.477657823104 mm3 versus exact analytic Studio torus 3115.476872851678 mm3. Native mass integration differs by 0.000785 mm3. All 18 directly sampled native curved-face points lie within 1e-8 mm of Studio's result; stronger evidence than exported NURBS STEP.
+- PASS work/test-native-chord-cylinder.py: direct native samples, analytic volume, rotated/translated invariance, STEP roundtrip and watertight STL. Planar native chord and independent selection-set regression tests also passed.
+- PASS work/test-chord-cylinder-ui.cjs: actual circular-edge mouse pick, chord input, linked on-model field, exact preview volume, saved feature/export, reopened mode/value, Cancel unchanged. Screenshot work/chord-cylinder-ui.png inspected: rounded rim visibly renders.
+- Remaining: noncircular/other curved chord transitions, intermediate-point variable fillets, and broad command/workflow audit gaps. Goal remains active.
+
+2026-11-17: Circular cylinder-rim Chord Length correction live on 8767. Direct native surface, UI, save/export checks passed. Catalog 248/53 unchanged; QA8879 stopped. Goal active, full parity incomplete.
+
+2026-11-17 intermediate-radius direct surface correction
+- Previous goal turn was progress: native-verified circular-rim chord support live.
+- Expanded official Fusion API audit with 11x11 native midpoint surface grid. Grids include untrimmed extensions; compare only points with z within the finished solid. Confirms circular profiles tilt with the radius gradient.
+- New variable_corner_fillet.py builds tilted circular sections using a natural cubic radius spline, directly lofts a closed corner-removal solid, and cuts it from the source. Avoids invalid tangent tube/wedge Boolean. Scope: positive-radius intermediate points on straight convex perpendicular-plane corners with square end caps; other domains retain prior path and remain parity gaps.
+- Extracted reusable corner_geometry from conical_fillet.py. Builds loft in canonical coordinates then places it; merges near-duplicate sample positions to eliminate rotation-dependent loft failures. Oversized transition wedge and invalid/self-overlapping solids reject.
+- Native midpoint 1/3/1 volume 988.8282287819171; previous Studio 989.39316858; corrected ~988.81321. Native sampled surface maximum distance ~0.001163 mm, checked with <0.002 mm comparison bound. Residual geometric difference remains OPEN, not claimed exact/full parity.
+- PASS work/test-native-variable-corner.py: native point comparison, valid STEP roundtrip, watertight STL, rotated/translated result. PASS work/test-variable-corner-robustness.py: unequal endpoints, two intermediate points, oversized-radius rejection.
+- PASS constant selection-set and exact conical reference regressions. work/test-variable-fillet-law.py passes endpoint/zero/flat/midpoint behavior and export checks. Full UI verification rerun after canonical-coordinate/sample-dedup fixes.
+- Native originals untouched; temporary native audit docs closed without saving and original reactivated. Goal active.
+
+2026-11-17: Improved intermediate-radius straight-corner fillet live on 8767. Final UI rerun passed preview, real drag, invalid-input recovery, save/export, edit restoration and Cancel. Screenshot inspected. Residual native sampled-surface difference ~0.001163 mm remains documented; not full parity. Catalog248/53 unchanged. QA8879 stopped; goal active.
+
+2026-11-17 Asymmetric fillet controls and geometry
+- Previous goal turn was progress: improved intermediate-radius geometry, valid exports/UI behavior, residual native difference documented.
+- Native Fusion UI inspected directly: Radius Type order Constant / Chord Length / Variable / Asymmetric; asymmetric mode exposes two numeric selection-set offsets and Flip, switches Corner Type to Setback. Face/Tangent Chain selection, Tangency Weight and Setback are still broader unimplemented gaps. Audit canceled without saving/changing original Bauer model.
+- Added asymmetric_fillet.py: exact elliptical-prism corner cut for straight convex perpendicular planar faces with square end caps. Two offsets independently scale circular profile, stable face-center order aligns with current handles; Flip reverses sides. Oversized/out-of-domain geometry rejects. Other curved/nonperpendicular asymmetric domains remain unsupported.
+- Added Asymmetric mode, two selection-set row inputs, Offset 1/2 panel fields, two on-model distance handles/inputs, Flip, per-set serialization/edit restoration. Other modes retain their controls. Legacy fillet operations now normalize laws before custom geometry handling too.
+- work/test-native-asymmetric-fillet.py PASSED native volume (<1e-6 mm3), all 9 direct native sampled points (<1e-8 mm), Flip alters side geometry, STEP roundtrip and watertight STL.
+- work/test-asymmetric-fillet-ui.cjs PASSED real edge pick, both offsets, first inline update, second handle drag, Flip preview geometry, save/export, restored settings, Cancel unchanged. Screenshot work/asymmetric-fillet-ui.png inspected.
+- Constant selection-set and conical native geometry regression checks passed. Full Fusion parity remains incomplete; goal active.
+
+2026-11-17: Asymmetric straight-corner fillet mode live on 8767. Native surface/volume and UI/save/export tests passed; mixed Constant/Asymmetric selection sets also passed. Catalog248/53 unchanged. QA8879 stopped. Full native parity incomplete; goal active.
+
+2026-11-17: Native UI face Fillet audit and face selection implementation.
+The API rejected BRepFace selections (FILLET_NO_EDGE_FOUND), but native UI accepted one top face of a 10 mm cube at R1 and rounded all four boundary edges. Exported actual committed UI result to work/native-fillet-evidence/face-ui.step and face-ui.json; volume 991.7994078953851 mm3. Disposable doc closed without saving; original Bauer reactivated. Audit script restored, no temporary fixture creation remains.
+Studio now persists face IDs in Fillet selection sets and expands their actual OCCT boundary edges on replay. Supports preselection, separate Select faces control, remove/reselect, current-body checks, cross-set overlap checks, stale face rejection, exact preview and timeline reopen. Face topology metadata added to new views; legacy immutable views enriched read-only from their STEP on load. Existing explicit edges remain supported and duplicates within a face+edge group are deduplicated.
+PASS work/test-face-fillet.py: native volume within 1e-5 mm3 and solid symmetric difference below 1e-6 mm3, STEP/STL exports, overlap and stale checks. PASS work/test-face-fillet-ui.cjs: actual face click, native preview, remove/reselect, save and reopen, Cancel unchanged. PASS test-fillet-selection-sets.py and test-fillet-selection-sets-ui.cjs. Legacy STEP metadata mapping verified.
+Remaining: face highlight during exact preview still needs native blue selected-result treatment; combined edge/face auto-picking differs from separate controls. Tangent-chain toggle and curved-face seam handling require further audit. No overall parity completion claim.
+Preselection UI regression also passed, including actual face toggle. A test click initially hit the inline radius input; moved the test pick to an unobscured point on the same face. Production restarted after checks. QA server stopped; disposable artifacts retained.
+
+Live legacy check discovered topology identity drift: 490/569 Bauer faces matched exported STEP hashes. Replaying original empty imported-base history and treating numeric signed zero equally recovered 507/569 exact descriptor matches. Remaining 62 have numerical center/area differences (example tiny spline face center Y 30.3113 vs 30.30534 with identical bounds and area). DO NOT claim all legacy faces work yet. Original revision and assets untouched. No tolerance-based matching deployed. A probe with bounds <=1e-5, center <=.02, area <=max(.0001,area*1e-5) uniquely matches 566/569; remaining 3 cylindrical faces need examination. This probe is NOT production behavior.
+Current compatibility path tool_api.history_face_edges caches disposable original recipe replay, not stored-asset mutations. build_bodies now permits zero operations with an imported base, also repairing this empty-history preview case. Face operations persist face_descriptors to recover exact numeric equality despite signed-zero hash differences; backend rejects changed descriptors. work/face-topology-debug contains original base STEP and replay view for further analysis. The live service is running latest code; QA server is stopped. Next priority: solve deterministic legacy face identity before claiming full face parity, then mixed edge/face picking and selected-result blue highlight, tangent chain.
+
+2026-11-17 continuation: solved legacy face recovery and combined Fillet picking.
+Authoritative live check now recovers all 569/569 Bauer faces. New face_topology.py compares an exact descriptor or a unique triangulated CAD boundary (all boundary segments at edge-picking precision, surface kind, and bounds). Internal triangulation/center-of-mass differences no longer prevent matching. It does NOT use nearest centers or loose geometric tolerances. Ambiguous matches reject. Recovered canonical selection_descriptor is persisted by the Fillet command; immutable stored view and model files remain untouched. Native source replay with zero operations remains supported.
+PASS work/test-legacy-face-topology.py: every recovered descriptor maps uniquely to the original current CAD face and exactly the expected boundary edge set; changed/ambiguous selections reject. PASS live API all 569 metadata entries, saved revision aff6be63c56f44fc81b70b7831cc1e27 and serial unchanged.
+Fillet now defaults to combined Faces & Edges picking (one Select edges/faces control), preserves face selection while adding/toggling edges, and restores the previous selection mode on close. Mixed picking uses a 6-pixel edge hit radius so face interiors remain selectable. Edge hit testing now handles orthographic camera scale correctly. PASS work/test-mixed-face-edge-picking-ui.cjs in perspective and orthographic cameras; selection only, no saved mutation. PASS existing two-independent-edge selection-set UI regression.
+Selected planar result faces now render blue during exact preview, and original face overlays and old cyan guide edges are hidden during preview. Selection count remains correct. Preview cancellation restores normal display. Curved selected-result face mapping is only exact-ID currently; changing curved-face result matching remains open. PASS latest work/test-face-fillet-ui.cjs (including exactly one blue result face, actual face pick/remove/reselect, native volume, save/export, reopen, selection-mode restore, Cancel unchanged). Screenshot work/face-fillet-ui.png visually checked.
+PASS work/test-legacy-face-fillet-ui.cjs on LIVE Bauer: actual rim pick after zoom/right-button pan, resolved face, and Cancel with saved revision/serial unchanged. Important: that rim is already tangent to two toroidal roundovers (outer and inner); OCCT reports zero fillet contours. It is NOT a successful new fillet example. Added clear diagnostic: No filletable corners were found in this selection. Select a sharp edge or another face. Native cube fillet remains exact tested geometry reference. Do not report native Bauer new-fillet geometry parity as proven.
+Live service serves these changes; catalog still 248 designs / 53 folders. Original user construction plane retained. Native Fusion stayed on original Bauer, no disposable fixture open. QA server stopped after completed checks. Goal remains ACTIVE, not complete. Next: native tangent-chain/curved-face selection behavior and remaining Fillet controls, then broader outstanding tool audit. Consider disabling OK for invalid/unready previews to match native command behavior.
+
+2026-11-17 continuation: native command acceptance/readiness.
+Reopened Fillet directly in installed Fusion on the original Bauer ROS 1.25. Empty selection did not accept; one selected edge at 0.00 mm showed disabled OK. Cancel restored original document; title remained without unsaved-change asterisk and no feature was added. Prior disposable native cube R1 successful commit remains the positive acceptance reference.
+Studio Fillet/Chamfer now expose canCommit only when the latest exact preview succeeded and its revision matches the current saved revision. Input/selection changes immediately invalidate readiness; requests in flight, invalid values, failed geometry, closed commands and old-revision results cannot be submitted. OK and Preview operation reflect readiness. serialize guards the same condition, so non-button submission paths cannot bypass it. Readiness notifications queue manual render safely after editor initialization. Existing commands outside edge treatment retain prior behavior.
+PASS work/test-edge-command-readiness-ui.cjs (latest code rerun): empty/zero/negative input, held in-flight response, editing input before old success returns, stale-success rejection, impossible geometry, valid recovery and saved valid feature. PASS work/test-chamfer-conversion-ui.cjs: actual edges, Fillet plus Equal/Two Distance/Distance+Angle Chamfer, flips, mode conversion, invalid-size recovery, Cancel unchanged and final asymmetric chamfer saved via worker. JavaScript syntax checked.
+Changes: web/edge-treatment-cad.js, web/manual-cad.js. Backup work/command-readiness-backup. Live service serves updated JavaScript; no restart required. QA server stopped after tests. Goal remains active and incomplete; broad remaining controls/geometry listed above still apply. Next candidates: direct native tangent-chain behavior, missing fillet continuity/corner controls, and other outstanding tool workflows.
+
+
+2026-11-17 continuation: native weighted continuity and Tangent Chain audit.
+Added Fillet Continuity G1/G2 and Tangency Weight (0.1-2, default 1) per selection set, with save/reopen/switch validation. New continuity_fillet.py implements native-measured weighted G1 rational quadratic and G2 degree-four spline on straight perpendicular planar corners with square ends. G1 middle weight = weight/sqrt(2). G2 six poles use radius*(1-pi*weight/16) and radius*(.75-5*pi*weight/48), knot .5. All 14 native profile samples match below 1e-8 mm; native mass integration differs up to .002 mm3. Do not describe integrated volume as exact. Nondefault continuity/weight currently rejects nonconstant modes and unsupported corner geometries explicitly. Asymmetric remains G1. Broader curved/variable/intersecting support is OPEN.
+Native evidence work/native-fillet-controls and work/native-fillet-controls-extra; native documents all closed without saving, original reactivated. Scripts retained in work/FusionParityAudit/fillet-controls-audit.py and fillet-controls-extra-audit.py; registered original audit script restored. New controls tested in work/test-native-fillet-continuity.py, test-fillet-continuity-ui.cjs (actual edge pick, native volume, weight/continuity edits, invalid recovery, independent sets, on-model radius, save/export/reopen/Cancel); screenshot work/fillet-continuity-ui.png visually inspected. Regression PASS test-variable-fillet-law.py (log variable-fillet-regression-latest.log), test-native-asymmetric-fillet.py (log asymmetric-regression-latest.log), test-fillet-selection-sets.py and test-fillet-selection-sets-ui.cjs. Backups work/continuity-fillet-backup.
+Production service restarted with verified app process. Live original Bauer current aff6be63c56f44fc81b70b7831cc1e27 and serial unchanged (work/continuity-live-before.json). Live controls served, test-legacy-face-fillet-ui.cjs passed actual pick and non-filletable rounded-rim diagnostic, Cancel unchanged. Catalog still 248 designs/53 folders.
+Tangent Chain audit proved off changes geometry. work/native-chain-trimmed contains six native results for R0.5/1/1.5, chain on/off on rounded 20x10x10 block. Native evaluator samples now require isParameterOnFace: earlier unfiltered samples included points outside trimmed faces and cannot validate final trims. work/test-chain-trimmed-prototype.py validates disposable prismatic quarter-round subtraction against 2217-2263 actual surface samples per off-case, maximum distance <5e-14 mm. Mass differences .002 to .016 mm3 reflect native integration; not an exact mass claim. This prototype is NOT production and no Tangent Chain checkbox is yet shipped. Need generalize safely with selection endpoint/cap constraints; do not apply unbounded cuts to arbitrary bodies. Script chain-trimmed-audit.py retained; original registered audit restored after complete. All six disposable docs closed and original reactivated.
+Goal remains ACTIVE and incomplete. Next: safe chain-off construction and native chain-on equivalence, remaining Fillet modes/corners, then outstanding Sketch/Text, Loft, Move, Mirror/Pattern, Revolve, Combine/assembly, construction associativity, navigation/history and native F3D limitations. Existing broad scope above remains authoritative.
+
+
+2026-11-17 continuation: Tangent Chain implementation.
+Previous goal turn classified PROGRESS: shipped verified continuity and obtained trimmed native chain references. Current turn adds per-selection-set Tangent Chain checkbox, default true, retaining values through set switching/save/reopen. Backend validates boolean and preserves legacy default. For isolated kernel contours, off follows same geometry as on. For multi-edge contours, off uses new tangent_chain_fillet.py: finite cross-section extrusion clipped against selected straight outer perpendicular planar corner and its planar or tangent cylindrical end caps. End caps determine bounded extensions. Unsupported curved edges, angled/multiface/recessed corners, nondefault continuity/variable modes on chains, and radius >= cylindrical end radius explicitly reject. These are open parity gaps, not supported behavior claims. Chord uses converted radius. General native parity remains incomplete.
+Geometry validation checks support planes and exact volume of selected-span cutter outside the body (not sparse sample probes), valid result and one resulting solid. No unbounded whole-body cutter. Endpoint and transform handling tested on actual rotated/transformed shapes. New work/test-tangent-chain-fillet.py covers native chain on/off at R0.5,1,1.5: all actual native trimmed surface samples <5e-14 mm; on mass matches, off mass differs .002-.016 mm3 due integration/reference differences, not claimed exact. STEP/STL exports pass. work/tangent-chain-results.log records latest post-refinement results. work/test-tangent-chain-validation.py checks invalid booleans, unsupported radius/law rejection, isolated-edge on/off equivalence including G2 and variable modes.
+PASS work/test-tangent-chain-ui.cjs: actual edge pick on rounded box, on/off native preview volume checks, default and independent-set behavior, save/export/reopen, Cancel unchanged. Screenshot work/tangent-chain-ui.png visually inspected. PASS regression work/test-fillet-continuity-ui.cjs and test-fillet-selection-sets.py. Python compilation and JavaScript syntax pass. Changes edge_treatment.py, web/edge-treatment-cad.js, new tangent_chain_fillet.py; backups work/tangent-chain-backup. Original native references/scripts untouched this turn.
+Production server restarted after verified own-process check. Live Tangent Chain control served. Original Bauer project revision and serial unchanged (work/tangent-chain-live-before.json), catalog 248 designs/53 folders. QA server stopped after tests. Goal remains ACTIVE and incomplete: continue full native tool audit, including chain selection highlighting/corner combinations and remaining broader tools; do not treat this bounded implementation as full Fusion parity.
+
+
+2026-11-17 continuation: chain highlighting and exact legacy edge selection.
+Previous turn classified PROGRESS. Added authoritative OCCT contour metadata to exported and preview edge records; UI highlights the full affected chain when Tangent Chain is on and just explicit edges when off. Selection-set overlap checking now includes connected chains in both UI and backend, avoiding silent conflicting radii. Native rounded-prism reference has eight connected top edges; actual UI test verified 8/1 highlight counts with matching on/off native geometry, save/export/reopen/Cancel.
+New edge_topology.chain_records and selection_chain_ids use the fillet kernel, not polyline tangent guesses. A proposed fast endpoint-angle filter missed real Bauer chains and was NOT deployed. All 1570 Bauer edges checked against individual kernel contours (work/test-chain-metadata.py); all consistent. Full metadata computation costs about 8 seconds on Bauer; original history replay and recovery first read measured 18.87 seconds, cached read .38 seconds. Broader native highlight appearance/colors and curved chain semantics remain to audit.
+Cached tool_api.history_topology now returns face index and edge records; history_face_edges remains compatible. Legacy views are enriched on read, never modified as assets. One edge differed only in sampled-coordinate serialization; new edge_selection.recover_chains uses exact numeric sample equality (orientation independent, signed-zero compatible), unique matches only, and translates all chain references back to saved IDs. Live API verified all 1570 saved edge records have complete chain metadata. Exact descriptor persistence/resolution added to Fillet selection sets, so an identifier-only difference can be resolved against exact points; changed or ambiguous geometry rejects. Reopening maps old IDs to current exact sampled geometry without altering originals.
+PASS work/test-chain-metadata.py; work/test-exact-edge-compatibility.py; work/test-legacy-chain-metadata.py; work/test-legacy-face-topology.py all569 faces; work/test-fillet-selection-sets.py; work/test-fillet-selection-sets-ui.cjs; work/test-tangent-chain-highlights-ui.cjs final rerun. Screenshot work/tangent-chain-highlight-ui.png visually inspected. Python compile and JS syntax checks pass. Additional legacy-edge reopen UI test pending final observation at time of this note.
+Files: edge_topology.py, edge_treatment.py, new edge_selection.py, manual_geometry.py, command_preview.py, tool_api.py, web/edge-treatment-cad.js. Backups work/chain-highlights-backup (edge_treatment changes also based on preceding verified tangent-chain version). Production service restarted after verified own-process check; original project revision aff6be63c56f44fc81b70b7831cc1e27 and serial unchanged (chain-highlights-live-before.json). Catalog 248/53. Goal remains ACTIVE with broad remaining scope unchanged.
+
+Final observation: work/test-legacy-edge-selection-ui.cjs PASS after giving its fixture the explicit feature name Fillet (initial locator timeout was fixture-label mismatch, not a product failure). Saved legacy-ID fillet reopened with the current exact edge identity, valid preview, and Cancel left serial unchanged. QA server stopped after terminal tests. Native Fusion original was not modified or controlled in this turn. Next: continue broader outstanding native workflows as well as remaining curved/corner fillet gaps; goal not complete.
+
+
+2026-11-17 continuation: direct native Move/Copy audit and live preview foundation.
+Previous turn classified PROGRESS. Inspected installed Fusion Move/Copy directly on original Bauer ROS 1.25: empty selection, selected body, Free Move, Translate, Rotate, Point to Point, Point to Position. Canceled without changing geometry or adding feature; original title has no unsaved-change asterisk. Findings and open requirements recorded in MOVE-FUSION-AUDIT-2026-11-17.txt. Full five-mode workflow, handles, multiple bodies, direction/axis/point selectors, coordinate spaces and native default pivot/sequential rotation semantics remain OPEN; do not call Move parity complete.
+Added web/move-preview.js around existing numeric Move/rotate controls. Input changes compute disposable exact solid previews; moved body blue, copy preview retains original and renders only copied result body. Blank/nonfinite/zero-no-copy edits do not enable OK. Latest preview/version/current revision required for serialization and acceptance. Closing invalidates callbacks, clears overlays, restores source. Pivot picks now trigger preview updates. Shared combine-preview renderer supports explicit result body IDs/color and preserving original target for copy, retaining default Fillet/Combine behavior.
+Caught and fixed two integration problems in real tests: new JS module initially missing from phase3/app.py static route list (registered, verified HTTP200, both live and QA servers restarted); duplicate input/change-on-blur events invalidated OK during click (deduplicate unchanged input values with fingerprint). No source design mutation. Follow future new JS imports through server route registration before browser tests.
+PASS work/test-move-preview-ui.cjs after fixes: noncubic10x20x30 solid translated25, Z90 rotation around body center and custom origin, exact analytic bounds, copy original visibility, blank/zero readiness, preview/Cancel serial unchanged, saved copy/export, reopened values and valid preview, edit Cancel unchanged. Screenshot work/move-copy-preview-ui.png visually inspected. Test includes temporary route-only logging of run handler; production run handler unchanged. Underlying transform behavior tested analytically; not a claim of complete native Free Move semantics.
+Files: new web/move-preview.js, web/manual-cad.js, web/combine-preview.js, outputs/phase3/app.py. Backups work/move-preview-backup. Production serves fingerprint fix; no further restart needed for JS changes. Original Bauer revision aff6be63c56f44fc81b70b7831cc1e27 unchanged; catalog248/53. Shared face-fillet UI regression pending terminal observation at this note. Goal ACTIVE and full outstanding scope unchanged.
+
+Final check: work/test-face-fillet-ui.cjs PASS on shared renderer after Move/Copy changes: actual face pick, native solid preview, remove/reselect, persisted face selection, reopen and Cancel. QA server stopped after terminal tests. Native Fusion left on original Bauer with no command open. Continue five-mode Move/Copy implementation and full outstanding audit; goal not complete.
+
+
+2026-11-17 continuation: verified five native Move geometry modes and added mode-specific Studio numeric previews.
+Native reference script work/FusionParityAudit/move-modes-audit.py created five disposable 10x20x30 mm boxes, applied native MoveFeatureInput free/translate/rotate/point-to-point/point-to-position, exported STEP, and closed every temporary document without saving. report.json status complete, all features healthy, original reactivated. Observed Fusion returned to Bauer ROS 1.25 with no unsaved asterisk. Registered audit script restored from pre-move-audit.py.
+New outputs/tool-studio/move_geometry.py implements the five rigid modes plus translate-along-vector backend; existing unspecified mode preserves old free transform semantics. manual_geometry routes Move through it. Native two-way STEP boolean differences and bounds agree for all five cases; copy retains unchanged source; invalid/zero-axis/nonfinite input rejected. Test work/test-native-move-modes.py PASS.
+web/move-preview.js now offers all five mode choices with conditional coordinate fields, proper destination-minus-origin point movement, live exact previews, and mode-specific zero/invalid readiness. manual-cad.js passes field/op and serializes only the active move payload. Numeric coordinate entry is an intermediate implementation, NOT native selection/gizmo parity.
+Existing work/test-move-preview-ui.cjs PASS including save/export/reopen and Cancel immutability. work/test-move-modes-ui.cjs validates all five preview geometries and conditional fields; final point-mode save/reopen result recorded separately below.
+Remaining Move gaps: native icon layout/checkbox, axis/vertex/sketch point selections and snaps, Free Move and Translate manipulators, axis rotation ring, multiple-body/face selection, design/component coordinate spaces, pivot semantics and sequential multi-axis rotation audit. Full overall Fusion parity remains ACTIVE and incomplete; all prior broader gaps remain.
+Final verification: test-move-modes-ui.cjs PASS all five previews, mode-specific fields, Cancel unchanged, Point to Position copy save/export/reopen. Production restarted and new module HTTP 200 verified. Original Bauer revision aff6be63c56f44fc81b70b7831cc1e27 unchanged, catalog 248 designs / 53 folders. Isolated QA server stopped. Next focus: direct native Move selection/manipulator behavior; new point modes currently use coordinate fields, not native point picks.
+
+2026-11-17 continuation: Move model selections.
+Observed installed Fusion directly: Translate Direction choices Component XYZ / Design XYZ / Pick Direction. Rotate initially has Axis Select and no angle. Selecting Z in Origin tree reveals Angle 0 deg and Axis 1 selected. Both audit commands canceled without committing; original Bauer ROS 1.25 remains no unsaved asterisk.
+Studio move-preview.js now requires an axis, supports origin X/Y/Z and actual straight model edge selection, hides raw axis coordinates, and exposes Angle only after axis is selected. Curved sampled edges rejected. Point to Point requires selected origin and target; Point to Position requires selected origin then exposes destination coordinates. Source/target picks use exact visible CAD vertices via existing cornerAt, not arbitrary face-click coordinates. Source picks checked against selected-body edge membership when metadata available. Changing target invalidates the source. Existing saved numeric modes reopen as selected references; original saved geometry is preserved.
+Tool.js supplies renderer and a body-enriched exact vertex picker to manualCAD. Selection listeners capture left clicks only while point picking and stop competing face/OrbitControls clicks. Preview requests are invalidated when entering pick mode so late async previews cannot cover selectable source geometry. Closing command removes listeners and restores preceding selection mode.
+Native five-mode geometry test remains passing. Work/test-move-model-picks-ui.cjs uses actual viewport edge and vertex clicks, compares moved geometry, saves/exports/reopens a point-to-position copy, and checks Cancel. Work/test-move-modes-ui.cjs updated to the real selection workflow, replacing obsolete manual origin-coordinate inputs. Final test status follows.
+Remaining: full native manipulator/gizmo behavior and exact sizing/placement; Translate picked direction UI and design/component spaces; multiple bodies/faces; sketch and construction point/axis picks; vertex hover/selected marker visuals; associativity after earlier topology edits; full native mode toolbar and Create Copy checkbox; Free Move pivot semantics. Overall goal remains incomplete and active. No parity claim for these gaps.
+
+Move model-pick verification update: test-move-model-picks-ui.cjs PASS after final event cleanup changes. It now asserts Angle hidden before axis selection, disabled acceptance without axis, real selected vertical edge origin, exact source/target vertices, destination-coordinate geometry, copy save/export/reopen, and restoring Faces selection when canceling an active axis pick. A replacement-script typo in the pivot_mode event subscription was caught during verification and corrected; final rerun passes. Initial test now waits for command status initialization before asserting readiness.
+Next native audit should use a disposable fitted box document: original Bauer viewport is zoomed so rotation handle placement is partly offscreen, so its exact ring placement has NOT been verified. Need full Free Move and Translate manipulators, Rotate ring, picked-direction UI, component/design coordinates, and remaining broad parity items. Do not claim those implemented from these selection tests.
+Final model-selection verification: Free Move regression test-move-preview-ui.cjs PASS after model-pick changes (center/custom pivot, copy source visibility, blank/zero rejection, save/export/reopen, Cancel). Production restarted; served Move module verified. Bauer current revision remains aff6be63c56f44fc81b70b7831cc1e27; catalog 248 designs / 53 folders. QA process stopped. Native Fusion audit command canceled and original unchanged. Goal still active; next native audit on fitted disposable box for manipulators.
+
+2026-11-17 continuation: native Move handle audit and Rotate ring implementation.
+Created native disposable 10x20x30 mm box via work/FusionParityAudit/move-handle-fixture.py; status ready in work/native-move-handles/report.json. In native UI, preselecting a face before M defaults Move Object to Faces (new explicit body/face-selection parity gap). Switched to Bodies, selected body: Free Move has three arrows/plane handles/rotation handles. Rotate requires axis, then selecting a vertical edge shows an angle control and arc/ring at the edge mid-region. Actual native drag from (1267,483) to (1290,530) yielded 310.0 deg with inline angle field and selected-body preview. Canceled rotation, closed ONLY Disposable Move Handle Audit with Don't Save, observed original Bauer ROS 1.25 unchanged/no asterisk. Restored registered script from pre-handle-audit.py.
+Studio move-preview.js now dispatches Rotate ring after axis selection, centered on axis at body-center projection. Uses shared angular-gizmo.js with circle handle, on-model angle input revealed on drag, wrap through 360, current 5-degree drag step, radius maintained at 100 screen pixels. Positive and negative typed angles remain accepted. Reuses exact native-verified move backend and stale-preview readiness. manual-cad.js supplies loaded view. Ring closes during point/axis picks, changing modes and Cancel. Shared angular ring geometry now uses local unit circle with group position/scale; optional pixel-radius, circular handle, deferred input, snapping/wrapping are opt-in. Legacy default clamping preserved. tool.css explicitly hides deferred inline angle label despite existing display:flex!important.
+PASS work/test-move-rotation-ring-ui.cjs: actual drag to wrapped 310, 5-degree snap, inline +/-90 synchronization and exact bounds, camera-zoom radius scaling, Cancel unchanged. Screenshot work/move-rotation-ring-ui.png inspected. PASS test-chamfer-modes-ui.cjs (all three types/flip, valid/invalid recovery, save), test-chamfer-angle-gizmo-ui.cjs (inline angle, moving origin, exact preview volumes, Cancel), and test-revolve-ui.cjs (routing/controls/full extent/Cancel). First Revolve attempt timed out before toolbar; production toolbar smoke subsequently showed full toolbar, no HTTP/page errors, then Revolve rerun passed. Do not overstate that test as full Revolve geometry verification.
+Additional primary source confirms native Incremental Move can be disabled: https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/Unable-to-freely-rotate-components-using-the-Move-Copy-command-in-Autodesk-Fusion.html . Autodesk display tutorial says adaptive linear/rotation increments respond to zoom. Current fixed 5-degree step is NOT full incremental-settings parity; next work must include native Grid and Snaps / Set Increments behavior, disabling/adaptive/fixed increments, and actual Free Move/Translate manipulators. Exact native ring grey/dashed occlusion styling and pivot placement across arbitrary bodies also remain unverified. Full task remains active/incomplete, including all broader recorded gaps.
+Final Rotate-ring deployment: production restarted and served new module verified. Original Bauer revision aff6be63c56f44fc81b70b7831cc1e27 unchanged; catalog 248 designs / 53 folders. QA server stopped after all test sessions completed. Goal remains active.
+
+2026-11-17 continuation: Translate manipulators and immediate rigid preview.
+Native disposable box audit: Translate shows three axis arrows at body-center projection; actual X arrow drag gave 20.00 mm and moved body/all handles together. Canceled command, closed fixture without saving, restored registered script from pre-translation-audit.py. Original Bauer ROS 1.25 remains unchanged.
+Studio Translate now supplies three independent axis handles with one deferred inline distance field, exact ray/axis perspective dragging, stable positive arrow direction for negative values, shared translated anchor, immediate rigid geometry preview, and asynchronous exact-kernel validation before OK. Copy retains source; Cancel restores source and removes handles. Shared gizmo defaults retain existing Extrude behavior. Preview borrows source geometry without disposing it.
+PASS test-move-translate-handles-ui.cjs: actual X20/Y-7/Z12 drags, right-button pan, immediate geometry movement, typed Z15, copy source visibility, exact bounds, save/export/reopen and Cancel. Test pans after X/Y because Z originally moved behind browser; OrbitControls damping is allowed to settle and endpoint computed after pointerdown. Initial failures were test camera placement/timing, not a proven product distance bug.
+PASS test-shared-distance-gizmo-ui.cjs: actual Extrude face selection, visible inline entry, numeric synchronization, arrow drag, Escape cleanup, unchanged saved model. Original-production test-face-extrude-selection timed out before toolbar, so isolated regression used. No original project mutations.
+Visual inspection found the active distance field clipped behind command dock; shared distance and angular inline labels now clamp to canvas bounds. Rerun status follows.
+Native Grid and Snaps inspected: Layout Grid, Layout Grid Lock, Snap to Grid, Grid Settings, Incremental Move, Set Increments. Incremental Move checked. Set Increments defaults Adaptive; Fixed reveals Linear Increment 5.00 mm and Rotation Increment 5.0 deg. Dialog canceled without applying. These settings are NOT yet implemented in Studio; do not claim adaptive parity from fixed drag rounding. Free Move manipulators/pivot semantics, picked direction, component/design spaces, face/multiple-body moves and all earlier broad gaps remain. Goal active/incomplete.
+
+Translate final verification: test-move-translate-handles-ui.cjs PASS after canvas-bound inline-field clamp; screenshot visually inspected, full input and mm unit visible before dock. test-combine-operation.cjs PASS after immediate rigid-preview renderer branch: multiple tool selection/removal, Keep Tools, join/intersect/cut previews, exact saved cut volume and one saved revision. Rotation regression follows.
+
+Final Translate deployment: Rotation regression test-move-rotation-ring-ui.cjs PASS after label clamp (actual drag, fixed 5-degree step, wrap, positive/negative typed angle, native reference bounds, Cancel). Production restarted; served Translate handles and immediate-preview module verified. Original Bauer revision aff6be63c56f44fc81b70b7831cc1e27 unchanged; catalog 248 designs / 53 folders. QA server stopped after test sessions terminal. Native original unchanged, increment dialog canceled. Goal remains active/incomplete. Next: implement and verify native Grid and Snaps / Incremental Move and Set Increments (Adaptive/Fixed; native fixed default 5 mm / 5 deg), then Free Move manipulator/pivot and all broader audit gaps. No full-parity claim.
+
+2026-11-17 continuation: movement increment controls.
+Revalidated prior Translate deployment (progress). Native disposable box audit in Adaptive: 12x7-pixel X drag at initial fitted view changed 0->5 mm; closer view (~1.4x initial scale) similar drag changed 5->10 mm. Native Set Increments reopened and Adaptive remained selected, confirming Cancel had preserved mode. Dialog canceled; fixture closed without saving; original Bauer ROS1.25 unchanged. Registered script restored from pre-increments-audit.py.
+Added movement-increments.js with Grid and Snaps navigation menu, Layout Grid synchronized with existing Ground Grid, Incremental Move toggle, Set Increments Adaptive/Fixed dialog, separate positive linear/rotation inputs, OK/Cancel/Escape and local preference persistence. New explicit static route. Translate/Rotate handles request current increments during drag; typed values bypass snapping. Unsnapped drags retain 8 decimal places rather than artificial 0.1 rounding. Dialog Escape stops propagation to underlying command.
+Adaptive linear uses provisional nearest 1/5-decade step to 20 screen pixels; rotation remains 5deg. This is NOT fully native verified: transition thresholds, projection/axis effects and adaptive rotation across view scales remain outstanding. Integration currently Move Translate/Rotate only; other command manipulators, sketch grid snapping/lock/settings, Free Move and all broader audit gaps still required. Do not mark complete.
+Initial UI test exposed navigation overflow clipping the popover, corrected by body-mounted fixed-position popover. Initial fixed drag at an exact half-step was ambiguous due screen precision; test targets moved away from midpoint. Unsnapped fractional target .125 differs by ~0.00000164 mm from projected pointer precision; UI test uses 1e-5 tolerance, not integer equality. Verification follows.
+
+Movement increments final verification: PASS test-move-increments-ui.cjs (actual 2mm X/Y/Z fixed snapping, unsnapped .125mm drag within 1e-5 pointer projection tolerance, settings Escape without closing Move, Cancel/persistence/reload, saved geometry unchanged). PASS test-move-fixed-rotation-ui.cjs (15deg actual ring snapping/wrap, typed 12.345deg not snapped, reference +/-90deg bounds, Cancel). PASS test-movement-settings-ui.cjs (Adaptive hides fixed fields, zero rejected, fractional .25mm/7.5deg values, Escape), screenshot inspected. Settings panel changed to nonmodal right-side placement; captured Escape closes only settings. PASS shared Extrude drag/numeric/Escape regression.
+Production restarted with explicit new-module route. Updated production-toolbar smoke to wait for actual ribbon and Grid and Snaps (previous fixed 5s dump was too early on cold complex-model load); actual wait PASS. Original Bauer revision aff6be63c56f44fc81b70b7831cc1e27 and 248/53 catalog unchanged. QA server stopped, native fixture discarded, registered script restored. Goal active/incomplete. Provisional Adaptive transitions/rotation across zoom require stronger native evidence and adjustment; other command manipulators still need Incremental Move integration, plus grid lock/grid settings/sketch snapping, Free Move manipulators/pivot/order, and all broader listed gaps.
+
+2026-11-17 continuation: shared on-model increment integration.
+Previous goal turn classified progress: shared preference panel and Move controls deployed/tested. Current source showed other shared distance gizmos still hard-coded .1mm and angle gizmos still local rounding. Autodesk primary support confirms Set Increments controls Extrude push/pull: https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/How-to-set-the-push-pull-stepping-distance-when-extruding-in-Fusion-360.html . Native global settings previously directly inspected.
+face-extrude.js now defaults to movementStep(linear, screen scale) for all shared distance handles unless caller overrides. angular-gizmo.js now defaults to shared rotation increments unless explicit callback/dragSnap override. Numeric angle entry preserves 8 decimals instead of rounding to tenths. This connects Extrude, edge-treatment distances, construction offsets, pattern distances, Revolve/chamfer/construction angles to the same settings; existing Move override preserved. Exact adaptive thresholds remain provisional, not claimed native equivalent.
+PASS work/test-extrude-increments-ui.cjs: real selected face; actual 2mm fixed drag; disabling incremental movement allows non-.1 fractional result; typed1.2345 unrounded; Escape and saved-model serial unchanged.
+PASS work/test-chamfer-increments-ui.cjs: actual 7.5deg angle drag to60; typed12.345 unrounded; moving ring origin and exact chamfer preview volumes; Cancel unchanged.
+PASS work/test-construction-increments-ui.cjs on isolated QA: actual Plane at Angle 7.5deg drag and Offset Plane2mm drag; precise typed angle/distance; both Cancel; full construction document unchanged. Existing production-target construction tests were inspected but not executed because they save references; QA derived test used instead.
+Not full verification of all operators: Pattern/Revolve/Fillet dedicated actual-drag combinations and adaptive transitions still require audit. Holder-specific TransformControls remain separately configured; full Free Move handles/pivot/order and all earlier broad geometry/workflow gaps remain. Goal active/incomplete.
+
+Shared increment deployment verified: production restarted; both served gizmo modules import shared movement preferences. Original Bauer revision aff6be63c56f44fc81b70b7831cc1e27 unchanged; catalog248 designs/53folders. QA stopped after all three test sessions terminal. No native original changes. Goal active; next Free Move actual manipulators/pivot/order and continuing full audit, with adaptive step calibration still unresolved.
+2026-11-17: Free Move transform preservation increment deployed. Installed Fusion produced four healthy disposable reference solids with ordered rotations/translations and arbitrary pivot. Studio matches each STEP solid (bidirectional difference <1e-7). Free Move now saves full rigid transform and supplies immediate mesh preview; saved orientation is preserved when editing translation, including near90deg gimbal cases. Browser tests PASS native4case reopen/edit/save/reopen/Cancel, exact/near90deg, and existing numeric move/custompivot/copy workflow. Legacy5mode backend regression PASS. Originals unchanged: Bauer revision aff6be63c56f44fc81b70b7831cc1e27; catalog248/53. Details/evidence in MOVE-FUSION-AUDIT-2026-11-17.txt and work/native-free-move-transform/report.json.
+Goal remains ACTIVE/INCOMPLETE. This is not combined FreeMove manipulator parity: arrows/planehandles/rings, pivotediting/selection and ordered gesture behavior still need implementation and direct native comparison. Continue those next; retain all earlier unresolved options including adaptive increments and broader full audit. No original designs saved or altered.
+Combined FreeMove final verification: extended work/test-free-move-handles-ui.cjs PASS actual arrow/ring/plane hit targets, localaxes after rotation, pivottranslation and pivotorientation withoutbodymovement, next rotationaboutadjustedframe, inlineangle45->90 baseline preservation, save/reopen/Cancel. Savedmatrix separately checked against independentlycalculated exactoracle [[0,-1,0,23],[0,0,1,5],[-1,0,0,27],[0,0,0,1]] within1e-8. Old work/test-move-preview-ui.cjs PASS numericmove, center/custompivot, copyoriginalvisibility, invalid/zero, Cancel, save/reopen. Rendered work/free-move-handles-ui.png inspected; controls present, values roundedfordisplaywhile exactmatrix retained. Production restarted, newmodule200, productiontoolbar smokePASS. Original Bauer revision aff6be63c56f44fc81b70b7831cc1e27 and catalog248designs/53folders unchanged. QA stopped only after its tests terminal.
+Next priority remains native FreeMove face-based initial frame/selection and numericfield semantics; captured concrete native mismatch described above. Initialpickface referencebasis, nativepartial-ring/occlusion, planeprojection/snap, multiobject/facemoves remain. Currentnumericfields are stilllegacyworld/Euler, whilegizmo uses movinglocalframe. Fullall-options goal ACTIVE/INCOMPLETE; retain earlierbroadgaplist and do not mistake this increment for completion.
+2026-11-17 face-frame audit progress: two native UI face-selection cases now prove Free Move uses underlying selected-plane u/v/normal. All6 exported STEP face bases match native API, including reversed bottom. Added separately stored surface_frame metadata and exact legacy read recovery; original Bauer all180 planar faces verified read-only. UI not yet wired; world/Euler mismatch remains explicit. No production restart; source foundation tested. Native fixture discarded, registered audit script restored, original active. See MOVE-FUSION-AUDIT-2026-11-17.txt and work/test-native-face-move-frame.py. Goal ACTIVE/INCOMPLETE; next native input-order check then actual Move UI correction, retaining full broader option audit.
+2026-11-17 local Free Move increment deployed. Installed Fusion opposite typed input orders captured and exact reference solids compared: frontface X10->Z90 differs from Z90->X10. Studio new Free Move now accumulates numeric edits in current selected-face frame, keeps exact transform and local numeric state, saves/reopens frame, and selects body before or after command. Surface frame metadata recovered for older immutable views. Existing saved Euler/matrix commands remain compatible. PASS native3case matrix/solid comparison, browser actualface pre/postselection with ordered numeric transforms/save/reopen/Cancel, combinedarrow/ring/plane/pivot gestures and exact matrix oracle, numericcopy/invalidinput/readiness, legacy4matrix regression. Production restarted and toolbar/Grid and Snaps smokePASS; Bauer revision aff6be63c56f44fc81b70b7831cc1e27/catalog248/53 unchanged, all180 plane frames served. QA stopped, native fixture discarded and original reactivated. Goal ACTIVE/INCOMPLETE, full earlier gap list retained. Next native repeated input edits across rotations, bottom/curved selection; remaining Move/geometry/construction/Sketch/Text/Loft/assembly/other controls not yet fully matched.
+2026-11-17 repeated Free Move edit corrected/deployed: native X10->Z90->X20 adds20 along current axis from a new baseline, not prior-value delta10. Studio numeric controls now freeze per-active-control baseline and start a new baseline on control change, preserving typed replacement within active control. PASS actual native-reference browser geometry,21->20 replacement, previous input orders, copy/invalidinput/pivot/save/reopen/Cancel, exact solid difference checks. Production serves correction; toolbar smokePASS; original Bauer revision aff6be63c56f44fc81b70b7831cc1e27/catalog248/53 unchanged; QA stopped, native fixture discarded.
+New critical next gap directly verified: Fusion switching Move Type commits previous valid move immediately; Cancel after switch preserves that feature. Studio single-preview mode-switch behavior differs. See mode-switch-cancel.json and MOVE-FUSION-AUDIT-2026-11-17.txt for exact count/matrix/bounds and lifecycle implementation notes. Full all-current-options goal remains ACTIVE/INCOMPLETE; retain broader remaining requirements.
+2026-11-17 Move Type continuation deployed/tested: new valid Free Move -> Translate commits old feature then opens zeroed new command; Cancel preserves old feature and Undo restores original, matching captured native mode-switch-cancel reference. All untouched Move Types switch without creating history. commandSession continuation preserves already-requested prior commit on cancellation while suppressing reopening; ordinary cancel still rejects. Browser event-order invalidation fixed. PASS lifecycle unit tests, actual UI save/reset/Cancel/Undo, repeated native numeric-reference regression, production toolbar smoke. Original Bauer revision unchanged, QA stopped. Existing-feature mode switching and Copy target continuation still require native audit; invalid/not-ready mode switch currently retains old type with message. Full all-options goal ACTIVE/INCOMPLETE; all prior broader gaps retained. See MOVE-FUSION-AUDIT-2026-11-17.txt for evidence/next steps.
+2026-11-17 saved Free Move editing correction: direct installed Fusion shows six controls reopen at0 while retaining saved transform. A saved10mmX move edited with3mmX becomes13, still one feature. Edit mode-switch toTranslate resets preview and Cancel preserves saved10; this differs from NEW Move type-switch committing previous step. Studio now mirrors confirmed local-coordinate saved-edit numeric baseline and edit-type resets. Native JSON/STEP references edit-mode-cancel and edit-free-plus3 captured and disposable closed, original restored. PASS browser native-edit matrix/bounds/save/reopen/Cancel and exact solid comparisons; repeated ordered native case regressionPASS; production toolbar smokePASS; original Bauer revision unchanged. Legacy saved Euler UI and rotated feature initial manipulator frame still require direct audit/migration. Full goal ACTIVE/INCOMPLETE, all prior broad gaps retained. See MOVE-FUSION-AUDIT-2026-11-17.txt.
+2026-11-17 rotated saved Move audit/correction: native savedRz90 reopened X3 thenRx90 rotates around transformed origin, exactmatrix [[0,0,1,15],[1,0,0,8],[0,1,0,0],[0,0,0,1]]. NativeSTEP reference saved; original restored. Studio saved Moves without pivot now use transformedorigin; old fullmatrix/Euler-only history now receives same incremental local controls with zero fields while preserving original geometry. PASS native matrix/bounds/solid comparison, Euler migration, four older native transforms through reopen/edit/save/Cancel. Production toolbar diagnostic retryPASS after two startup timeouts (causeunresolved); original Bauer revision unchanged, QA stopped. Full scope remains ACTIVE/INCOMPLETE; next native selected-face/custompivot saved persistence, Copy/mode-return and broader control gaps.
+2026-11-17 native face-created Move reopen correction: UI-created Bodies Move selected through frontface thenZ90 saved R=Ry(-90),t[20,0,10]. Native reopenY3 thenRy90 yields identityR,t[20,3,10], proving transientfaceframe/pivot resets on feature edit. Studio now resets savedFreeMove handlepivot/axes while keeping exactsavedmatrix. PASS nativebrowser seededoldfaceframe/zero/edit/save/reopen/Cancel, bidirectionalexactSTEPsolid, productiontoolbar. Original Bauer revision unchanged; QA stopped/nativefixturediscarded/scriptrestored. Native preselectedface defaultsFaces versus StudioBodies gap directlyobserved. ExplicitSetPivot native persistence stillneedsaudit; fullall-optionsgoalACTIVE/INCOMPLETE.
+2026-11-17 numeric Set Pivot correction: direct native body-selected Set Pivot X10/Tab/Done then Z90 produces Rz90 around origin, proving typed pivot preview discarded at Done. Studio now keeps body fixed during typed pivot preview and clears temporary pivot/frame at Done. Native matrix/bounds/STEP oracle and browser interaction tests PASS; combined drag/pivot/save/reopen regressionPASS; production toolbarPASS/new JS served, original Bauer revision unchanged. Native fixture/script restored. Mixed typed/dragged pivot workflows and snapping remain unverified. Full goal ACTIVE/INCOMPLETE; see MOVE-FUSION-AUDIT-2026-11-17.txt.
+2026-11-17 Set Pivot selection correction: directly verified native corner snap and off-center face click (centers/alines to plane), captured native JSON/STEP references. Studio now selects pivot directly in Set Pivot, snaps face centers/corners, aligns axes, and raycasts moved preview geometry. PASS native2case matrices/bounds/exact solids, transformed-preview selection, stale numeric pivot replacement, Cancel, numeric-pivot regression and productiontoolbar. Original Bauer unchanged; native fixture discarded/scriptrestored. Curved/edge snaps, occlusion/hidden-body picking, native arbitrary pivot drag and other gaps remain. Full goal ACTIVE/INCOMPLETE. See MOVE-FUSION-AUDIT-2026-11-17.txt.
+2026-11-17 UCS native audit/math foundation: directly observed Snap -> Alignment angles/offsets -> Z/X Axis Alignment; captured UI edge-midpoint selection and nativeAPI frame matrices for cardinal/tiltedfaces,vertices,edgemidpoints,angles,offsets,axisoverrides. Added snap-frame math preserving legacy records; all nativeframe tests and existing construction regressionPASS. New UCS UI remains oldthreepoint and is NOT yet corrected/deployed. Productionbackendnotrestarted. Original Bauer unchanged; nativefixturediscarded/scriptrestored. See UCS-FUSION-AUDIT-2026-11-17.txt for exactevidence, formulas and nextUI/geometry selection work. FullgoalACTIVE/INCOMPLETE.
+
+2026-11-17 continuation — exact native Resize measurements and Default margin
+Used native Fusion UI on a new disposable Hybrid Design, XY Offset Plane at 0.
+Captured ConstructionPlane.displayBounds and Camera.getExtents with staged audit
+script (original FusionParityAudit restored afterward). Exact saved Default after
+reapplying: selected bounds [.25,.25]..[2,2] cm; plane [.075,.075]..[2.175,2.175].
+Thus 10% per-side padding. Initial creation bounds differed slightly during camera
+transition; retained separate evidence rather than using that transient sample.
+Extended bounds [-5.148502691896258]^2..[7.398502691896258]^2 cm, centered [1.125]^2;
+side 12.547005383792516 cm equals captured view height17.744145180927614/sqrt(2).
+Evidence: work/native-plane-resize-default.json, -default-reset.json, -extended.json.
+Default offset bounds now expand the selected display rectangle by10% each side;
+rebuild recomputes padding from current selection, preserving geometric frames.
+PASS exact face extraction/dependent rebuild tests, display-bounds persistence and
+validation, real UI Default/Extended save/reopen/zoom/edit/Cancel suite on8879.
+Native disposable closed without saving; original designs untouched. QA server
+reloaded only; production restart remains previously blocked and was not retried.
+Remaining: verify rectangular body-face padding directly in native Fusion, origin
+adaptive bounds capture, native XZ frame convention, Resize across other Construct
+methods, and broad unresolved command parity. Full goal remains ACTIVE.

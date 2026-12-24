@@ -1,0 +1,14 @@
+Text update — November 16, 2026
+
+Implemented rectangular frame text controls based on Autodesk Fusion sketch text documentation:
+https://help.autodesk.com/cloudhelp/ENU/Fusion-Sketch/files/SKT-REF-TEXT-DIALOG.htm
+
+New text uses text_layout=2. Three installed fonts (Arial, Times New Roman, Courier New), bold/italic, cap height in mm, character spacing, multiline input, horizontal/vertical alignment, flips, numeric frame placement, drag-to-place frame and live 2D lettering preview. Existing selected-face and transform controls apply to the resulting 3D text. Final geometry remains subject to Preview / Keep.
+
+Corrected text extrusion ignoring reverse direction; inward cuts now remove material. Legacy text without text_layout retains original font/size/baseline construction; existing features open in legacy mode until explicitly converted to Text frame. No stored project/history/model changes made.
+
+Scope: rectangular text only. Fusion curve-following text, text parameters and the full installed font selector are not implemented. Canvas preview is an aid; final 3D Preview is authoritative. Frame height does not resize the font; oversized text can extend outside the frame.
+
+Validation: 5 text geometry tests plus 3 existing manual CAD tests passed; browser fixture checks controls, multiline, selected-face placement, pointer frame placement and serialized request with no page errors. Local running server returned HTTP 200 with the new controls at /manual-cad.js. No server restart needed: UI assets are read per request and CAD geometry runs in a fresh worker process. Hosted frontend was not deployed or verified.
+
+Backup: work/text-before-20261116/manual-cad.js and manual_geometry.py.

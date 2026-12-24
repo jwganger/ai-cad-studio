@@ -1,0 +1,247 @@
+I want to modify the existing V1 3D Design System build with one important improvement to the physical-part capture and fit-validation workflow.
+
+Do not redesign the whole system. Treat this as an addition to the current architecture and preserve all existing V1 requirements, standards, approvals, storage, versioning, OneDrive handling, AI routing, and STL-only production handoff.
+
+NEW REQUIREMENT: VERIFIED DEVICE MASTER FROM WEB IMAGES + OWNER MEASUREMENTS
+
+The system should be able to create a reusable, dimensionally verified virtual model of a physical device, such as a Bauer battery, before designing the holder around it.
+
+The workflow should work like this:
+
+1. IDENTIFY THE DEVICE
+- User enters the manufacturer and exact model/product name.
+- The system automatically searches the internet for useful reference images and published dimensions.
+- Prefer clear manufacturer images, manuals, product pages, multiple-angle photos, and other reliable visual references.
+- Collect enough views to understand the visible geometry from multiple angles.
+- Do not treat online dimensions or photos as authoritative when they conflict with owner measurements.
+
+2. USE WEB IMAGES FOR SHAPE REFERENCE
+- Web images are primarily used to understand:
+  - overall shape
+  - major contours
+  - rails
+  - latch areas
+  - recesses
+  - protrusions
+  - contact surfaces
+  - keep-clear areas
+  - other geometry relevant to a holder or mount
+- The system may use several images together to infer shape.
+- Internet images should never be assumed to provide exact scale on their own.
+
+3. USE OWNER VIDEO + CALIPER MEASUREMENTS AS THE SOURCE OF TRUTH
+- User records a video of the physical device using the existing phone capture workflow.
+- During the video, the user may show calipers and speak measurements.
+- The purpose of the video is primarily:
+  - scale calibration
+  - exact dimensions
+  - confirming critical interfaces
+  - resolving geometry that is unclear from web images
+- Explicit owner measurements outrank:
+  1. visual estimates from video
+  2. inferred dimensions from photos
+  3. manufacturer web dimensions
+  4. existing model guesses
+- If two owner measurements conflict, stop and ask which is correct.
+- Never fabricate a dimension to make the model fit.
+
+4. BUILD A VERIFIED DEVICE MASTER
+- Combine web images, video references, and owner measurements into one editable virtual model of the physical device.
+- The goal is not merely a visual mesh.
+- The model must be useful for geometry checks and holder design.
+- Critical surfaces that interact with the holder must be dimensionally defined and traceable to measurements.
+- The system should mark geometry by evidence type where useful:
+  - measured
+  - inferred
+  - visually estimated
+  - published reference
+- Areas that affect fit but remain uncertain should be flagged and should trigger a request for an additional measurement.
+
+5. CRITICAL FIT GEOMETRY
+For battery-holder work, give special attention to:
+- battery slide rails
+- rail spacing
+- rail thickness
+- rail depth
+- engagement length
+- latch/contact points
+- insertion path
+- removal path
+- stops
+- raised areas
+- recessed areas
+- any surfaces that actually touch or constrain the holder
+
+These features matter more than recreating cosmetic detail that does not affect fit.
+
+6. DEVICE MASTER VALIDATION
+Before the device master is treated as proven:
+- run geometry sanity checks
+- confirm all critical fit dimensions are known
+- flag any critical inferred surfaces
+- generate a minimal fit-test interface when appropriate
+- allow the user to print and physically test that minimum interface
+- record corrections from the physical test
+- once the fit is approved, mark the device master as VERIFIED
+
+Do not call the device master verified merely because the 3D model looks right on screen.
+
+7. REUSE THE VERIFIED DEVICE MASTER
+Once verified:
+- store the device master in the project/device library
+- retain all source images, video references, measurements, corrections, and evidence
+- allow it to be reused in future designs without repeating the capture process
+- never silently alter a verified device master
+- revisions must branch from the verified version and preserve the original
+
+8. USE THE DEVICE MASTER AS A VIRTUAL FIT CHECKER
+This is a key requirement.
+
+When designing a battery holder or mount:
+- place the verified device model into the holder geometry
+- use it as a virtual test part
+- check:
+  - interference
+  - clearance
+  - insertion path
+  - removal path
+  - latch engagement
+  - rail engagement
+  - wall collisions
+  - keep-clear areas
+  - movement/play where modeled
+- show any collision or insufficient clearance visually
+- offer a proposed correction
+- do not apply the correction without approval
+
+This virtual fit check does not replace a real physical test.
+It is an additional design gate intended to catch problems before printing.
+
+9. HOLDER DESIGN WORKFLOW
+For an example such as a Bauer battery:
+- user says: "Make me a holder for this Bauer battery."
+- system identifies the battery
+- pulls useful web reference images
+- processes the user's video and caliper measurements
+- creates the device master
+- asks only for measurements that are actually missing or uncertain
+- validates the critical battery interface
+- user approves the device master
+- system searches the existing holder library for the closest proven design
+- system shows the suggested base design and allows the user to choose another
+- after base approval, AI should do as much of the CAD work as possible automatically
+- system generates the first minimum fit-test version
+- virtual fit is checked against the verified battery master
+- user prints and physically tests
+- feedback updates the design
+- after fit is proven, the remaining holder structure is generated and validated
+
+10. AI AUTONOMY
+Preserve the existing rule:
+AI does the CAD work by default.
+
+Once it has:
+- the verified device master
+- required measurements
+- locked standards
+- approved starting design
+
+it should autonomously generate the next testable design and only interrupt the user for:
+- ambiguity
+- missing critical measurements
+- conflicting measurements
+- protected-standard exceptions
+- hardware exceptions
+- approval gates
+- physical test results
+
+Do not turn this into a workflow where the user manually models the device.
+
+11. WEB SEARCH SAFETY / DATA QUALITY
+- Treat web content as reference evidence, not authority.
+- Prefer manufacturer or reliable source images when available.
+- If different sources show different device variants, flag the conflict.
+- Confirm exact model identity before mixing images.
+- Do not mix visually similar batteries or tools from different revisions.
+- Preserve image source references with the device record.
+
+12. COST CONTROL
+Keep the existing API cost controls.
+- Do not repeatedly send all web images and all video frames to expensive models.
+- Select a bounded set of useful reference images/frames.
+- Cache stable results.
+- Reuse the verified device master instead of reprocessing the source material every time.
+- Escalate to a stronger model only when the cheaper route cannot resolve important geometry.
+
+13. STORAGE / DATA MODEL ADDITIONS
+Extend the existing data model as needed so a DeviceMaster can retain:
+- manufacturer
+- model
+- source URLs
+- source images
+- capture video references
+- measurement records
+- evidence class per critical feature
+- geometry version
+- validation state
+- physical fit test results
+- verified version
+- parent/revision relationships
+- geometry hash
+- date verified
+
+14. NEW ACCEPTANCE CRITERIA
+Add acceptance tests for this feature:
+
+A. The user can identify a Bauer battery and the system retrieves multiple relevant reference images without mixing different product models.
+
+B. A spoken/manual caliper measurement overrides conflicting web or image inference.
+
+C. The system creates a reusable editable device master from web references plus owner measurements.
+
+D. Critical holder-contact geometry is dimensionally defined before verification.
+
+E. An uncertain critical surface causes the system to ask for a measurement instead of guessing.
+
+F. The device master cannot become VERIFIED without owner-approved physical fit validation where required.
+
+G. A verified device master can be reused in another design without reprocessing the original capture.
+
+H. A holder can be checked against the verified battery master for collision, clearance, insertion, removal, and interface fit before STL export.
+
+I. A collision detected in virtual fit is shown visually and cannot be silently ignored.
+
+J. Updating a device master creates a new version and does not silently alter an already verified baseline.
+
+15. BUILD APPROACH
+Implement this change in sections and test each section before continuing:
+
+Section 1:
+Web image/reference retrieval and exact model identity protection.
+
+Section 2:
+Measurement hierarchy and evidence tracking.
+
+Section 3:
+Device master creation and editable geometry.
+
+Section 4:
+Critical-fit validation and minimal physical-fit testing.
+
+Section 5:
+Reusable verified device library.
+
+Section 6:
+Virtual fit checker between device master and holder/mount.
+
+Section 7:
+Integrate the updated workflow into the existing holder-design process.
+
+At the end of each section:
+- report what changed
+- list tests run
+- list pass/fail results
+- identify any unresolved risks
+- do not continue if the underlying geometry is not reliable
+
+Do not weaken any existing V1 requirements while adding this feature.

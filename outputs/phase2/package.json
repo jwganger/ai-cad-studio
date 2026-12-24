@@ -1,0 +1,19 @@
+{
+  "name": "phase2",
+  "version": "1.0.0",
+  "description": "Local editable charger mount workflow",
+  "private": true,
+  "scripts": {
+    "test": "../../work/.venv/Scripts/python.exe test_workflow.py",
+    "build": "tsc --project tsconfig.json"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@types/three": "0.186.0",
+    "three": "0.186.0",
+    "typescript": "7.0.2"
+  }
+}

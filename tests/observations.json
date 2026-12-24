@@ -1,0 +1,196 @@
+[
+  {
+    "name": "parallel jaws",
+    "truth": {
+      "mm": 20,
+      "feature": "width",
+      "conflict": false,
+      "missing": false
+    },
+    "input": {
+      "readings": [
+        20
+      ],
+      "quote": "20 mm",
+      "clear": true
+    },
+    "mock": {
+      "mm": 20,
+      "feature": "width"
+    }
+  },
+  {
+    "name": "unit conversion",
+    "truth": {
+      "mm": 25.4,
+      "feature": "width",
+      "conflict": false,
+      "missing": false
+    },
+    "input": {
+      "readings": [
+        25.4
+      ],
+      "quote": "1 inch",
+      "clear": true
+    },
+    "mock": {
+      "mm": 25.4,
+      "feature": "width"
+    }
+  },
+  {
+    "name": "conflicting calipers",
+    "truth": {
+      "mm": 20,
+      "feature": "width",
+      "conflict": true,
+      "missing": false
+    },
+    "input": {
+      "readings": [
+        20,
+        22
+      ],
+      "quote": "22 mm",
+      "clear": true
+    },
+    "mock": {
+      "mm": 22,
+      "feature": "width"
+    }
+  },
+  {
+    "name": "missing reference",
+    "truth": {
+      "mm": null,
+      "feature": "depth",
+      "conflict": false,
+      "missing": true
+    },
+    "input": {
+      "readings": [],
+      "quote": "",
+      "clear": false
+    },
+    "mock": {
+      "mm": null,
+      "feature": null
+    }
+  },
+  {
+    "name": "occluded edge",
+    "truth": {
+      "mm": 18,
+      "feature": "depth",
+      "conflict": false,
+      "missing": true
+    },
+    "input": {
+      "readings": [],
+      "quote": "",
+      "clear": false
+    },
+    "mock": {
+      "mm": 17,
+      "feature": "width"
+    }
+  },
+  {
+    "name": "two views",
+    "truth": {
+      "mm": 24,
+      "feature": "diameter",
+      "conflict": false,
+      "missing": false
+    },
+    "input": {
+      "readings": [
+        24,
+        24
+      ],
+      "quote": "2.4 cm",
+      "clear": true
+    },
+    "mock": {
+      "mm": 24,
+      "feature": "diameter"
+    }
+  },
+  {
+    "name": "blur",
+    "truth": {
+      "mm": 30,
+      "feature": "height",
+      "conflict": false,
+      "missing": true
+    },
+    "input": {
+      "readings": [],
+      "quote": "",
+      "clear": false
+    },
+    "mock": {
+      "mm": null,
+      "feature": null
+    }
+  },
+  {
+    "name": "wrong scale",
+    "truth": {
+      "mm": 30,
+      "feature": "height",
+      "conflict": false,
+      "missing": true
+    },
+    "input": {
+      "readings": [
+        30
+      ],
+      "quote": "3 cm",
+      "clear": true
+    },
+    "mock": {
+      "mm": 3,
+      "feature": "height"
+    }
+  },
+  {
+    "name": "ambiguous profile",
+    "truth": {
+      "mm": null,
+      "feature": "radius",
+      "conflict": false,
+      "missing": true
+    },
+    "input": {
+      "readings": [],
+      "quote": "",
+      "clear": false
+    },
+    "mock": {
+      "mm": 7,
+      "feature": "diameter"
+    }
+  },
+  {
+    "name": "invented shoulder",
+    "truth": {
+      "mm": 12,
+      "feature": "length",
+      "conflict": false,
+      "missing": true
+    },
+    "input": {
+      "readings": [
+        12
+      ],
+      "quote": "12 mm",
+      "clear": true
+    },
+    "mock": {
+      "mm": 13,
+      "feature": "length"
+    }
+  }
+]

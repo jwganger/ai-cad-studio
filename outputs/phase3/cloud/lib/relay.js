@@ -1,0 +1,9 @@
+import {randomUUID} from 'node:crypto';import {db} from './db';import {seal,open} from './crypto';
+export async function relay(request){
+ const heartbeat=await db().query("SELECT seen FROM host WHERE id='home' AND seen>now()-interval '40 seconds'");if(!heartbeat.rowCount)return {status:503,headers:{'Content-Type':'application/json'},body:Buffer.from(JSON.stringify({error:'Your home computer is offline. Open Design Studio on the PC; your saved work is safe.'})).toString('base64')};
+ const id=randomUUID();const capacity=await db().query("SELECT count(*)::int AS n FROM requests WHERE state IN ('queued','claimed') AND expires>now()");if(capacity.rows[0].n>=32)throw Error('Design Studio is busy. Wait for current work to finish.');
+ await db().query("INSERT INTO requests(id,payload,state,expires) VALUES($1,$2,'queued',now()+interval '25 seconds')",[id,seal(request)]);
+ const end=Date.now()+23000;while(Date.now()<end){await new Promise(r=>setTimeout(r,450));const r=await db().query('SELECT state,result FROM requests WHERE id=$1',[id]);if(r.rows[0]?.state==='done'){const result=open(r.rows[0].result);await db().query('DELETE FROM requests WHERE id=$1',[id]);return result;}}
+ await db().query("UPDATE requests SET state='expired' WHERE id=$1 AND state='queued'",[id]);return {status:504,headers:{'Content-Type':'application/json'},body:Buffer.from(JSON.stringify({error:'The computer did not respond in time. A submitted change may still finish; check saved work before submitting it again.'})).toString('base64')};
+}
+export function sendResult(res,result){for(const [key,value] of Object.entries(result.headers||{}))if(['content-type','content-range','accept-ranges','content-disposition','content-encoding'].includes(key.toLowerCase()))res.setHeader(key,value);res.setHeader('Cache-Control','no-store');res.status(result.status).send(Buffer.from(result.body,'base64'));}
